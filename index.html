@@ -13,13 +13,13 @@
       padding: 20px;
     }
     .wrap {
-      max-width: 900px;
+      max-width: 960px;
       margin: 0 auto;
       display: grid;
       grid-template-columns: 1fr 340px;
       gap: 20px;
     }
-    @media (max-width: 760px) { .wrap { grid-template-columns: 1fr; } }
+    @media (max-width: 780px) { .wrap { grid-template-columns: 1fr; } }
     .card {
       background: #102440;
       border: 1px solid rgba(56,189,248,0.25);
@@ -58,50 +58,210 @@
       text-decoration: none;
     }
     .msg { margin-top: 10px; font-size: 0.85rem; color: #94A3B8; text-align: center; }
+    .warn {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      background: rgba(245,158,11,0.16);
+      border: 1px solid rgba(245,158,11,0.45);
+      color: #FCD34D;
+      font-size: 0.84rem;
+      display: none;
+    }
+    .hint { font-size: 0.78rem; color: #94A3B8; margin-top: 5px; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="card">
-      <h2>Generador QR rápido</h2>
-      <label for="tipo">Tipo</label>
+      <h2>Generador QR con documentos y medios</h2>
+
+      <label for="tipo">Tipo de contenido</label>
       <select id="tipo">
+        <option value="doc">Documento / PDF</option>
+        <option value="image">Imagen</option>
+        <option value="video">Video</option>
+        <option value="audio">Audio</option>
         <option value="url">URL / Enlace</option>
         <option value="text">Texto</option>
         <option value="tel">Teléfono</option>
         <option value="email">Correo</option>
+        <option value="wifi">WiFi</option>
+        <option value="vcard">Contacto (vCard)</option>
       </select>
 
-      <label for="valor">Contenido</label>
-      <textarea id="valor" rows="3">https://github.com</textarea>
+      <div id="bloqueArchivo">
+        <label for="archivo">Subir archivo (opcional, solo si es muy liviano)</label>
+        <input id="archivo" type="file" accept=".pdf,.doc,.docx,.txt,image/*,video/*,audio/*" />
+        <div class="hint">Para PDFs, fotos o videos reales, lo más seguro es subirlos a Drive/Dropbox y pegar el enlace abajo.</div>
+      </div>
+
+      <div id="bloqueValor">
+        <label id="lblValor" for="valor">Enlace público del documento / archivo</label>
+        <textarea id="valor" rows="3" placeholder="https://drive.google.com/..."></textarea>
+      </div>
+
+      <div id="bloqueWifi" class="hidden">
+        <label for="ssid">Nombre WiFi (SSID)</label>
+        <input id="ssid" type="text" placeholder="MiRedWiFi" />
+        <label for="pass">Contraseña</label>
+        <input id="pass" type="text" placeholder="12345678" />
+        <label for="sec">Seguridad</label>
+        <select id="sec">
+          <option value="WPA">WPA/WPA2</option>
+          <option value="WEP">WEP</option>
+          <option value="nopass">Sin clave</option>
+        </select>
+      </div>
+
+      <div id="bloqueVcard" class="hidden">
+        <label for="vcNombre">Nombre</label>
+        <input id="vcNombre" type="text" placeholder="Tomás Valera" />
+        <label for="vcTel">Teléfono</label>
+        <input id="vcTel" type="text" placeholder="+584124271412" />
+        <label for="vcMail">Correo</label>
+        <input id="vcMail" type="text" placeholder="correo@ejemplo.com" />
+      </div>
 
       <label for="size">Tamaño (px)</label>
       <input id="size" type="number" value="320" min="128" max="1024" step="32" />
+
+      <div class="warn" id="warnBox"></div>
     </div>
 
     <div class="card">
       <div class="box">
         <img id="qrImg" alt="Código QR" />
       </div>
-      <div class="msg" id="msg">Listo</div>
+      <div class="msg" id="msg">Pega un enlace o sube un archivo pequeño.</div>
       <a class="btn" id="descargar" download="codigo-qr.png">Descargar PNG</a>
     </div>
   </div>
 
   <script>
     const tipo = document.getElementById('tipo');
+    const archivo = document.getElementById('archivo');
     const valor = document.getElementById('valor');
+    const lblValor = document.getElementById('lblValor');
+    const bloqueArchivo = document.getElementById('bloqueArchivo');
+    const bloqueValor = document.getElementById('bloqueValor');
+    const bloqueWifi = document.getElementById('bloqueWifi');
+    const bloqueVcard = document.getElementById('bloqueVcard');
     const size = document.getElementById('size');
     const qrImg = document.getElementById('qrImg');
     const descargar = document.getElementById('descargar');
     const msg = document.getElementById('msg');
+    const warnBox = document.getElementById('warnBox');
+
+    let dataUrlArchivo = '';
+
+    function mostrarAviso(texto) {
+      if (!texto) {
+        warnBox.style.display = 'none';
+        warnBox.textContent = '';
+        return;
+      }
+      warnBox.style.display = 'block';
+      warnBox.textContent = texto;
+    }
+
+    function configurarCampos() {
+      const t = tipo.value;
+      const esMedia = ['doc', 'image', 'video', 'audio'].includes(t);
+
+      bloqueArchivo.classList.toggle('hidden', !esMedia);
+      bloqueWifi.classList.toggle('hidden', t !== 'wifi');
+      bloqueVcard.classList.toggle('hidden', t !== 'vcard');
+      bloqueValor.classList.toggle('hidden', t === 'wifi' || t === 'vcard');
+
+      if (t === 'doc') {
+        archivo.accept = '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt';
+        lblValor.textContent = 'Enlace público del documento / PDF';
+        valor.placeholder = 'https://drive.google.com/...';
+      } else if (t === 'image') {
+        archivo.accept = 'image/*';
+        lblValor.textContent = 'Enlace público de la imagen';
+        valor.placeholder = 'https://.../imagen.jpg';
+      } else if (t === 'video') {
+        archivo.accept = 'video/*';
+        lblValor.textContent = 'Enlace público del video (YouTube, Drive, etc.)';
+        valor.placeholder = 'https://youtube.com/...';
+      } else if (t === 'audio') {
+        archivo.accept = 'audio/*';
+        lblValor.textContent = 'Enlace público del audio';
+        valor.placeholder = 'https://.../audio.mp3';
+      } else if (t === 'url') {
+        lblValor.textContent = 'URL / Enlace';
+        valor.placeholder = 'https://ejemplo.com';
+      } else if (t === 'tel') {
+        lblValor.textContent = 'Número de teléfono';
+        valor.placeholder = '+584124271412';
+      } else if (t === 'email') {
+        lblValor.textContent = 'Correo electrónico';
+        valor.placeholder = 'correo@ejemplo.com';
+      } else {
+        lblValor.textContent = 'Texto';
+        valor.placeholder = 'Escribe aquí...';
+      }
+
+      dataUrlArchivo = '';
+      archivo.value = '';
+      mostrarAviso('');
+      actualizar();
+    }
+
+    archivo.addEventListener('change', () => {
+      const f = archivo.files[0];
+      dataUrlArchivo = '';
+      if (!f) return actualizar();
+
+      if (f.size > 2 * 1024 * 1024) {
+        mostrarAviso(`"${f.name}" pesa ${(f.size / 1024 / 1024).toFixed(2)} MB (supera 2 MB). Súbelo a Google Drive o Dropbox y pega el enlace público.`);
+        return actualizar();
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const b64 = String(reader.result || '');
+        if (b64.length > 2200) {
+          mostrarAviso(`"${f.name}" es demasiado grande para incrustarse dentro de un QR físico. Súbelo a Drive/Dropbox y usa su enlace público.`);
+          dataUrlArchivo = '';
+        } else {
+          mostrarAviso('');
+          dataUrlArchivo = b64;
+        }
+        actualizar();
+      };
+      reader.readAsDataURL(f);
+    });
 
     function armarTexto() {
+      const t = tipo.value;
+      if (t === 'wifi') {
+        const ssid = document.getElementById('ssid').value.trim();
+        const pass = document.getElementById('pass').value.trim();
+        const sec = document.getElementById('sec').value;
+        return ssid ? `WIFI:T:${sec};S:${ssid};P:${sec === 'nopass' ? '' : pass};;` : '';
+      }
+      if (t === 'vcard') {
+        const n = document.getElementById('vcNombre').value.trim();
+        const tel = document.getElementById('vcTel').value.trim();
+        const mail = document.getElementById('vcMail').value.trim();
+        if (!n && !tel && !mail) return '';
+        return `BEGIN:VCARD\nVERSION:3.0\nFN:${n}\nTEL:${tel}\nEMAIL:${mail}\nEND:VCARD`;
+      }
+
       const v = valor.value.trim();
+      if (['doc', 'image', 'video', 'audio'].includes(t) && dataUrlArchivo && !v) {
+        return dataUrlArchivo;
+      }
       if (!v) return '';
-      if (tipo.value === 'url') return /^https?:\/\//i.test(v) ? v : 'https://' + v;
-      if (tipo.value === 'tel') return 'tel:' + v;
-      if (tipo.value === 'email') return 'mailto:' + v;
+      if (t === 'url' || ['doc', 'image', 'video', 'audio'].includes(t)) {
+        return /^https?:\/\//i.test(v) ? v : 'https://' + v;
+      }
+      if (t === 'tel') return 'tel:' + v;
+      if (t === 'email') return 'mailto:' + v;
       return v;
     }
 
@@ -109,21 +269,26 @@
       const texto = armarTexto();
       const px = Math.min(1024, Math.max(128, parseInt(size.value || 320, 10)));
       if (!texto) {
-        msg.textContent = 'Escribe algo para generar el QR.';
+        msg.textContent = 'Pega un enlace o completa los datos.';
         return;
       }
       const url = `https://api.qrserver.com/v1/create-qr-code/?size=${px}x${px}&data=${encodeURIComponent(texto)}`;
       qrImg.src = url;
       descargar.href = url;
-      msg.textContent = `QR ${px}×${px} px`;
+      msg.textContent = `QR ${px}×${px} px listo`;
     }
 
     qrImg.onerror = () => {
-      msg.textContent = 'Tu red también bloqueó api.qrserver.com.';
+      msg.textContent = 'No se pudo cargar la imagen del QR (revisa el tamaño o tu red).';
     };
 
-    [tipo, valor, size].forEach(el => el.addEventListener('input', actualizar));
-    actualizar();
+    tipo.addEventListener('change', configurarCampos);
+    [valor, size, 'ssid', 'pass', 'sec', 'vcNombre', 'vcTel', 'vcMail'].forEach((id) => {
+      const node = typeof id === 'string' ? document.getElementById(id) : id;
+      if (node) node.addEventListener('input', actualizar);
+    });
+
+    configurarCampos();
   </script>
 </body>
 </html>
