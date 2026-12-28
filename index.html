@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>QR Full Generator</title>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <script id="qrLibPrimary" src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
   <style>
     :root {
       --bg: #0A192F;
@@ -269,6 +269,7 @@
       font-size: 0.84rem;
       margin-top: 10px;
       display: none;
+      word-break: break-word;
     }
 
     .alert.show {
@@ -441,7 +442,6 @@
     </header>
 
     <div class="layout">
-      <!-- PANEL IZQUIERDO: FORMULARIO Y PERSONALIZACIÓN -->
       <section class="card">
         <h2>1. Tipo de contenido</h2>
         <div class="tabs" id="typeTabs">
@@ -505,7 +505,6 @@
         </div>
       </section>
 
-      <!-- PANEL DERECHO: VISTA PREVIA Y DESCARGA -->
       <aside class="card preview-card">
         <h2>Vista previa en tiempo real</h2>
         <div class="qr-box">
@@ -531,14 +530,20 @@
 
   <script>
     (() => {
+      const CDN_FALLBACKS = [
+        'https://unpkg.com/qrcode@1.5.3/build/qrcode.min.js',
+        'https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.3/qrcode.min.js'
+      ];
+
       const state = {
         type: 'url',
-        mediaMode: 'url', // 'url' o 'file'
+        mediaMode: 'url',
         uploadedDataUrl: '',
         uploadedFileName: '',
         logoImg: null,
         lastPayload: 'https://github.com',
-        debounceTimer: null
+        debounceTimer: null,
+        libReady: false
       };
 
       const el = {
@@ -564,7 +569,49 @@
         shareBtn: document.getElementById('shareBtn')
       };
 
-      // Tema Claro / Oscuro
+      function loadScript(src) {
+        return new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = src;
+          s.async = true;
+          s.onload = () => resolve(true);
+          s.onerror = () => reject(new Error('No cargó ' + src));
+          document.head.appendChild(s);
+        });
+      }
+
+      async function ensureQRLibrary() {
+        if (typeof window.QRCode !== 'undefined' && typeof window.QRCode.toCanvas === 'function') {
+          state.libReady = true;
+          return true;
+        }
+        const primary = document.getElementById('qrLibPrimary');
+        if (primary && !primary.dataset.done) {
+          await new Promise((res) => {
+            primary.addEventListener('load', res, { once: true });
+            primary.addEventListener('error', res, { once: true });
+            setTimeout(res, 1800);
+          });
+          primary.dataset.done = '1';
+          if (typeof window.QRCode !== 'undefined' && typeof window.QRCode.toCanvas === 'function') {
+            state.libReady = true;
+            return true;
+          }
+        }
+        for (const url of CDN_FALLBACKS) {
+          try {
+            await loadScript(url);
+            if (typeof window.QRCode !== 'undefined' && typeof window.QRCode.toCanvas === 'function') {
+              state.libReady = true;
+              return true;
+            }
+          } catch (_) {
+            // Intenta siguiente espejo
+          }
+        }
+        return false;
+      }
+
       el.themeToggle.addEventListener('click', () => {
         const html = document.documentElement;
         const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
@@ -582,11 +629,10 @@
         target.textContent = message;
       }
 
-      // Plantillas dinámicas por tipo de QR
       function renderForm(type) {
         state.uploadedDataUrl = '';
         state.uploadedFileName = '';
-        state.mediaMode = (type === 'pdf') ? 'file' : 'url';
+        state.mediaMode = type === 'pdf' ? 'file' : 'url';
         showAlert(el.formAlert, '');
 
         const templates = {
@@ -701,7 +747,7 @@
         };
 
         el.dynamicForm.innerHTML = templates[type] || '';
-        bindDynamicEvents(type);
+        bindDynamicEvents();
         scheduleGenerate();
       }
 
@@ -723,13 +769,13 @@
             <div class="field-group">
               <label for="f_media_file">Selecciona ${labelText}</label>
               <input type="file" id="f_media_file" accept="${accept}" />
-              <div class="hint">Archivos menores a ~2MB se convierten a Base64. <strong>Nota:</strong> un código QR físico admite hasta ~2.9 KB de datos; si es mayor, te avisaremos para usar una URL externa.</div>
+              <div class="hint">Archivos menores a ~2MB se convierten a Base64. Un QR físico admite hasta ~2.9 KB de datos; si es mayor, usa una URL externa.</div>
             </div>
           </div>
         `;
       }
 
-      function bindDynamicEvents(type) {
+      function bindDynamicEvents() {
         const inputs = el.dynamicForm.querySelectorAll('input, select, textarea');
         inputs.forEach((inp) => {
           if (inp.id === 'f_media_file') {
@@ -767,13 +813,13 @@
       function handleFileUpload(e) {
         const file = e.target.files[0];
         if (!file) return;
-        const maxAppBytes = 2 * 1024 * 1024; // ~2MB
+        const maxAppBytes = 2 * 1024 * 1024;
 
         if (file.size > maxAppBytes) {
           state.uploadedDataUrl = '';
           showAlert(
             el.formAlert,
-            `El archivo "${file.name}" pesa ${(file.size / 1024 / 1024).toFixed(2)} MB (supera el límite de 2 MB). Un código QR no puede incrustarlo. Súbelo a Google Drive/Dropbox/GitHub y cambia a "Usar URL externa".`,
+            `El archivo "${file.name}" pesa ${(file.size / 1024 / 1024).toFixed(2)} MB (supera el límite de 2 MB). Usa "Usar URL externa".`,
             'warn'
           );
           return;
@@ -786,11 +832,11 @@
           if (state.uploadedDataUrl.length > 2900) {
             showAlert(
               el.formAlert,
-              `Archivo convertido a Base64 (${(file.size / 1024).toFixed(1)} KB), pero el texto generado (${state.uploadedDataUrl.length} caracteres) supera la capacidad máxima física de un QR (~2.953 bytes). Usa "Usar URL externa" para que sea escaneable.`,
+              `Base64 generado (${state.uploadedDataUrl.length} caracteres), pero supera la capacidad física del QR (~2.953 bytes). Usa una URL externa.`,
               'warn'
             );
           } else {
-            showAlert(el.formAlert, `Archivo listo para incrustar en QR (${state.uploadedDataUrl.length} caracteres).`, 'ok');
+            showAlert(el.formAlert, `Archivo listo para QR (${state.uploadedDataUrl.length} caracteres).`, 'ok');
           }
           generateQR();
         };
@@ -829,28 +875,25 @@
               if (!u) return { error: 'Pega una URL pública o cambia a "Subir archivo local".' };
               if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
               return { data: u };
-            } else {
-              if (!state.uploadedDataUrl) return { error: 'Selecciona un archivo o cambia a "Usar URL externa".' };
-              if (state.uploadedDataUrl.length > 2900) {
-                return { error: 'El archivo en Base64 es demasiado grande para caber en un código QR estándar. Usa una URL externa.' };
-              }
-              return { data: state.uploadedDataUrl };
             }
+            if (!state.uploadedDataUrl) return { error: 'Selecciona un archivo o cambia a "Usar URL externa".' };
+            if (state.uploadedDataUrl.length > 2900) {
+              return { error: 'El archivo en Base64 excede la capacidad de un QR estándar. Usa una URL externa.' };
+            }
+            return { data: state.uploadedDataUrl };
           }
           case 'vcard': {
             const name = val('f_name');
             const tel = val('f_tel');
-            if (!name || !tel) return { error: 'Nombre y teléfono son obligatorios para el contacto.' };
-            const org = val('f_org');
-            const email = val('f_email');
+            if (!name || !tel) return { error: 'Nombre y teléfono son obligatorios.' };
             return {
               data: [
                 'BEGIN:VCARD',
                 'VERSION:3.0',
                 `FN:${name}`,
-                org ? `ORG:${org}` : '',
+                val('f_org') ? `ORG:${val('f_org')}` : '',
                 `TEL:${tel}`,
-                email ? `EMAIL:${email}` : '',
+                val('f_email') ? `EMAIL:${val('f_email')}` : '',
                 'END:VCARD'
               ].filter(Boolean).join('\n')
             };
@@ -865,6 +908,9 @@
           case 'email': {
             const to = val('f_to');
             if (!to) return { error: 'El correo destinatario es obligatorio.' };
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
+              return { error: 'Completa un correo válido (ej. nombre@dominio.com).' };
+            }
             const params = new URLSearchParams();
             if (val('f_subject')) params.set('subject', val('f_subject'));
             if (val('f_body')) params.set('body', val('f_body'));
@@ -879,7 +925,7 @@
           case 'geo': {
             const lat = val('f_lat');
             const lng = val('f_lng');
-            if (!lat || !lng) return { error: 'Ingresa tanto latitud como longitud.' };
+            if (!lat || !lng) return { error: 'Ingresa latitud y longitud.' };
             return { data: `geo:${lat},${lng}` };
           }
           case 'event': {
@@ -887,14 +933,13 @@
             const start = val('f_ev_start');
             if (!title || !start) return { error: 'Título y fecha de inicio son obligatorios.' };
             const end = val('f_ev_end') || start;
-            const loc = val('f_ev_loc');
             return {
               data: [
                 'BEGIN:VEVENT',
                 `SUMMARY:${title}`,
                 `DTSTART:${toICalDate(start)}`,
                 `DTEND:${toICalDate(end)}`,
-                loc ? `LOCATION:${loc}` : '',
+                val('f_ev_loc') ? `LOCATION:${val('f_ev_loc')}` : '',
                 'END:VEVENT'
               ].filter(Boolean).join('\n')
             };
@@ -909,14 +954,19 @@
         state.debounceTimer = setTimeout(generateQR, 180);
       }
 
-      async function generateQR() {
-        const res = buildPayload();
-        if (res.error) {
-          el.qrStats.textContent = res.error;
-          return;
-        }
-        state.lastPayload = res.data;
+      function drawFallbackPlaceholder(size, light, dark, text) {
+        el.qrCanvas.width = size;
+        el.qrCanvas.height = size;
+        const ctx = el.qrCanvas.getContext('2d');
+        ctx.fillStyle = light;
+        ctx.fillRect(0, 0, size, size);
+        ctx.fillStyle = dark;
+        ctx.font = `${Math.max(12, Math.floor(size * 0.045))}px system-ui, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText(text, size / 2, size / 2);
+      }
 
+      async function generateQR() {
         const size = parseInt(el.qrSize.value, 10);
         const margin = parseInt(el.qrMargin.value, 10);
         const dark = el.qrDark.value;
@@ -926,6 +976,25 @@
         el.sizeLabel.textContent = size;
         el.marginLabel.textContent = margin;
 
+        const res = buildPayload();
+        if (res.error) {
+          el.qrStats.textContent = res.error;
+          return;
+        }
+
+        const ready = await ensureQRLibrary();
+        if (!ready) {
+          drawFallbackPlaceholder(size, light, dark, 'Sin librería QR');
+          showAlert(
+            el.formAlert,
+            'No se pudo cargar qrcode.min.js desde ningún CDN. Revisa bloqueadores de anuncios o tu conexión.',
+            'error'
+          );
+          return;
+        }
+
+        state.lastPayload = res.data;
+
         try {
           await QRCode.toCanvas(el.qrCanvas, res.data, {
             width: size,
@@ -934,7 +1003,6 @@
             color: { dark, light }
           });
 
-          // Dibujar logo central recortado en círculo
           if (state.logoImg) {
             const ctx = el.qrCanvas.getContext('2d');
             const logoSize = size * 0.2;
@@ -964,11 +1032,10 @@
           el.qrStats.textContent = `${size}×${size} px · Corrección ${level} · ${res.data.length} caracteres`;
           if (el.formAlert.classList.contains('error')) showAlert(el.formAlert, '');
         } catch (err) {
-          showAlert(el.formAlert, 'No se pudo generar el QR. Es posible que el contenido exceda el límite permitido.', 'error');
+          showAlert(el.formAlert, `Error al generar QR: ${err && err.message ? err.message : 'contenido no válido'}`, 'error');
         }
       }
 
-      // Tabs de tipo
       el.typeTabs.addEventListener('click', (e) => {
         const btn = e.target.closest('.tab-btn');
         if (!btn) return;
@@ -978,7 +1045,6 @@
         renderForm(state.type);
       });
 
-      // Controles de personalización
       [el.qrSize, el.qrMargin, el.qrDark, el.qrLight, el.qrLevel].forEach((node) => {
         node.addEventListener('input', scheduleGenerate);
         node.addEventListener('change', scheduleGenerate);
@@ -1003,7 +1069,6 @@
         generateQR();
       });
 
-      // Descargar PNG
       el.downloadPngBtn.addEventListener('click', () => {
         const link = document.createElement('a');
         link.download = `qr-full-${state.type}.png`;
@@ -1012,9 +1077,10 @@
         showAlert(el.actionAlert, 'Imagen PNG descargada.', 'ok');
       });
 
-      // Descargar SVG
       el.downloadSvgBtn.addEventListener('click', async () => {
         try {
+          const ready = await ensureQRLibrary();
+          if (!ready) throw new Error('Librería no disponible');
           const svg = await QRCode.toString(state.lastPayload, {
             type: 'svg',
             width: parseInt(el.qrSize.value, 10),
@@ -1031,17 +1097,14 @@
           URL.revokeObjectURL(url);
           showAlert(el.actionAlert, 'Archivo SVG descargado (sin logo incrustado).', 'ok');
         } catch (err) {
-          showAlert(el.actionAlert, 'Error al exportar SVG.', 'error');
+          showAlert(el.actionAlert, `Error al exportar SVG: ${err.message}`, 'error');
         }
       });
 
-      // Copiar imagen al portapapeles
       el.copyBtn.addEventListener('click', () => {
         el.qrCanvas.toBlob(async (blob) => {
           try {
-            if (!navigator.clipboard || !window.ClipboardItem) {
-              throw new Error('no-clipboard');
-            }
+            if (!navigator.clipboard || !window.ClipboardItem) throw new Error('no-clipboard');
             await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
             showAlert(el.actionAlert, 'QR copiado al portapapeles.', 'ok');
           } catch {
@@ -1050,7 +1113,6 @@
         }, 'image/png');
       });
 
-      // Compartir (Web Share API)
       el.shareBtn.addEventListener('click', () => {
         el.qrCanvas.toBlob(async (blob) => {
           try {
@@ -1072,7 +1134,6 @@
         }, 'image/png');
       });
 
-      // Inicialización
       renderForm('url');
     })();
   </script>
