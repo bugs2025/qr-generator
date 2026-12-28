@@ -1,1141 +1,129 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="dark">
+<html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>QR Full Generator</title>
-  <script id="qrLibPrimary" src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
   <style>
-    :root {
-      --bg: #0A192F;
-      --bg-grad: radial-gradient(circle at top right, #112d4e 0%, #0A192F 55%, #06101f 100%);
-      --card: rgba(16, 36, 64, 0.72);
-      --border: rgba(56, 189, 248, 0.22);
-      --text: #F1F5F9;
-      --muted: #94A3B8;
-      --primary: #38BDF8;
-      --primary-hover: #0EA5E9;
-      --accent: #F59E0B;
-      --danger: #EF4444;
-      --success: #10B981;
-      --input-bg: rgba(10, 25, 47, 0.75);
-      --shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
-      --radius: 16px;
-    }
-
-    [data-theme="light"] {
-      --bg: #F1F5F9;
-      --bg-grad: linear-gradient(135deg, #F8FAFC 0%, #E2E8F0 100%);
-      --card: rgba(255, 255, 255, 0.88);
-      --border: rgba(10, 37, 64, 0.14);
-      --text: #0F172A;
-      --muted: #475569;
-      --primary: #0284C7;
-      --primary-hover: #0369A1;
-      --accent: #D97706;
-      --input-bg: #FFFFFF;
-      --shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg-grad);
-      background-color: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      line-height: 1.5;
+      font-family: system-ui, sans-serif;
+      background: #0A192F;
+      color: #F1F5F9;
+      margin: 0;
       padding: 20px;
-      transition: background 0.25s ease, color 0.25s ease;
     }
-
-    .container {
-      max-width: 1200px;
+    .wrap {
+      max-width: 900px;
       margin: 0 auto;
-    }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 22px;
-      padding: 16px 22px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      box-shadow: var(--shadow);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--primary), var(--accent));
       display: grid;
-      place-items: center;
-      font-weight: 800;
-      color: #06101f;
-      font-size: 1.1rem;
-    }
-
-    .brand h1 {
-      font-size: 1.35rem;
-      letter-spacing: -0.02em;
-    }
-
-    .brand p {
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .theme-btn {
-      background: var(--input-bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 9px 14px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.9rem;
-      transition: all 0.2s ease;
-    }
-
-    .theme-btn:hover {
-      border-color: var(--primary);
-    }
-
-    .layout {
-      display: grid;
-      grid-template-columns: 1.25fr 0.85fr;
+      grid-template-columns: 1fr 340px;
       gap: 20px;
-      align-items: start;
     }
-
-    @media (max-width: 900px) {
-      .layout {
-        grid-template-columns: 1fr;
-      }
-    }
-
+    @media (max-width: 760px) { .wrap { grid-template-columns: 1fr; } }
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      box-shadow: var(--shadow);
-    }
-
-    .card h2 {
-      font-size: 1.05rem;
-      margin-bottom: 14px;
-      color: var(--primary);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
-      gap: 8px;
-      margin-bottom: 18px;
-    }
-
-    .tab-btn {
-      background: var(--input-bg);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 9px 8px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 0.82rem;
-      font-weight: 600;
-      transition: all 0.18s ease;
-      text-align: center;
-    }
-
-    .tab-btn:hover {
-      color: var(--text);
-      border-color: var(--primary);
-    }
-
-    .tab-btn.active {
-      background: var(--primary);
-      color: #06101f;
-      border-color: var(--primary);
-    }
-
-    .field-group {
-      margin-bottom: 14px;
-    }
-
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    @media (max-width: 560px) {
-      .row-2 {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 5px;
-      color: var(--text);
-    }
-
-    input[type="text"],
-    input[type="url"],
-    input[type="email"],
-    input[type="tel"],
-    input[type="number"],
-    input[type="password"],
-    input[type="datetime-local"],
-    select,
-    textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--input-bg);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.92rem;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--primary);
-    }
-
-    textarea {
-      min-height: 90px;
-      resize: vertical;
-    }
-
-    input[type="file"] {
-      width: 100%;
-      font-size: 0.85rem;
-      color: var(--muted);
-      padding: 8px;
-      border: 1px dashed var(--border);
-      border-radius: 10px;
-      background: var(--input-bg);
-      cursor: pointer;
-    }
-
-    input[type="color"] {
-      width: 100%;
-      height: 40px;
-      padding: 2px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--input-bg);
-      cursor: pointer;
-    }
-
-    .hint {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
-    .alert {
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 0.84rem;
-      margin-top: 10px;
-      display: none;
-      word-break: break-word;
-    }
-
-    .alert.show {
-      display: block;
-    }
-
-    .alert.error {
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      color: #FCA5A5;
-    }
-
-    [data-theme="light"] .alert.error {
-      color: #991B1B;
-    }
-
-    .alert.warn {
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      color: #FCD34D;
-    }
-
-    [data-theme="light"] .alert.warn {
-      color: #92400E;
-    }
-
-    .alert.ok {
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.45);
-      color: #6EE7B7;
-    }
-
-    [data-theme="light"] .alert.ok {
-      color: #065F46;
-    }
-
-    .divider {
-      height: 1px;
-      background: var(--border);
-      margin: 18px 0;
-    }
-
-    .preview-card {
-      position: sticky;
-      top: 20px;
-      text-align: center;
-    }
-
-    .qr-box {
-      background: #FFFFFF;
+      background: #102440;
+      border: 1px solid rgba(56,189,248,0.25);
       border-radius: 14px;
-      padding: 16px;
-      display: inline-flex;
-      justify-content: center;
-      align-items: center;
-      max-width: 100%;
-      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
-      margin-bottom: 14px;
+      padding: 18px;
     }
-
-    #qrCanvas {
-      max-width: 100%;
-      height: auto;
-      display: block;
-    }
-
-    .stats {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 14px;
-    }
-
-    .actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .btn {
-      padding: 11px 14px;
-      border-radius: 10px;
-      border: none;
-      cursor: pointer;
-      font-weight: 700;
-      font-size: 0.88rem;
-      transition: transform 0.12s ease, opacity 0.2s ease, background 0.2s ease;
-    }
-
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #06101f;
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-hover);
-    }
-
-    .btn-accent {
-      background: var(--accent);
-      color: #06101f;
-    }
-
-    .btn-outline {
-      background: var(--input-bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-outline:hover {
-      border-color: var(--primary);
-    }
-
-    .btn-sm {
-      padding: 6px 10px;
-      font-size: 0.78rem;
-      margin-top: 6px;
-    }
-
-    .mode-switch {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .mode-switch button {
-      flex: 1;
-      padding: 8px;
+    label { display: block; margin: 10px 0 5px; font-weight: 600; font-size: 0.9rem; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
       border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--input-bg);
-      color: var(--muted);
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.82rem;
+      border: 1px solid rgba(56,189,248,0.3);
+      background: #0A192F;
+      color: #fff;
+      box-sizing: border-box;
     }
-
-    .mode-switch button.active {
-      background: rgba(56, 189, 248, 0.18);
-      border-color: var(--primary);
-      color: var(--text);
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    footer {
+    .box {
+      background: #fff;
+      padding: 14px;
+      border-radius: 12px;
       text-align: center;
-      margin-top: 24px;
-      font-size: 0.8rem;
-      color: var(--muted);
     }
+    #qrImg { width: 100%; max-width: 280px; height: auto; display: block; margin: 0 auto; }
+    .btn {
+      display: block;
+      width: 100%;
+      margin-top: 12px;
+      padding: 11px;
+      border: 0;
+      border-radius: 8px;
+      background: #38BDF8;
+      color: #06101f;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+    }
+    .msg { margin-top: 10px; font-size: 0.85rem; color: #94A3B8; text-align: center; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="brand">
-        <div class="brand-icon">QR</div>
-        <div>
-          <h1>QR Full Generator</h1>
-          <p>Generador completo 100% en navegador · Listo para GitHub Pages</p>
-        </div>
-      </div>
-      <button class="theme-btn" id="themeToggle" type="button">Tema Claro</button>
-    </header>
+  <div class="wrap">
+    <div class="card">
+      <h2>Generador QR rápido</h2>
+      <label for="tipo">Tipo</label>
+      <select id="tipo">
+        <option value="url">URL / Enlace</option>
+        <option value="text">Texto</option>
+        <option value="tel">Teléfono</option>
+        <option value="email">Correo</option>
+      </select>
 
-    <div class="layout">
-      <section class="card">
-        <h2>1. Tipo de contenido</h2>
-        <div class="tabs" id="typeTabs">
-          <button class="tab-btn active" data-type="url" type="button">URL</button>
-          <button class="tab-btn" data-type="text" type="button">Texto</button>
-          <button class="tab-btn" data-type="image" type="button">Imagen</button>
-          <button class="tab-btn" data-type="video" type="button">Video</button>
-          <button class="tab-btn" data-type="pdf" type="button">PDF / Doc</button>
-          <button class="tab-btn" data-type="audio" type="button">Audio</button>
-          <button class="tab-btn" data-type="vcard" type="button">Contacto</button>
-          <button class="tab-btn" data-type="wifi" type="button">WiFi</button>
-          <button class="tab-btn" data-type="email" type="button">Email</button>
-          <button class="tab-btn" data-type="sms" type="button">SMS</button>
-          <button class="tab-btn" data-type="geo" type="button">Ubicación</button>
-          <button class="tab-btn" data-type="event" type="button">Evento</button>
-        </div>
+      <label for="valor">Contenido</label>
+      <textarea id="valor" rows="3">https://github.com</textarea>
 
-        <div id="dynamicForm"></div>
-        <div id="formAlert" class="alert"></div>
-
-        <div class="divider"></div>
-
-        <h2>2. Personalización del QR</h2>
-        <div class="row-2">
-          <div class="field-group">
-            <label for="qrSize">Tamaño: <span id="sizeLabel">320</span> px</label>
-            <input type="range" id="qrSize" min="128" max="1024" step="32" value="320" />
-          </div>
-          <div class="field-group">
-            <label for="qrMargin">Margen (zona silenciosa): <span id="marginLabel">2</span></label>
-            <input type="range" id="qrMargin" min="0" max="10" step="1" value="2" />
-          </div>
-        </div>
-
-        <div class="row-2">
-          <div class="field-group">
-            <label for="qrDark">Color del código</label>
-            <input type="color" id="qrDark" value="#0A2540" />
-          </div>
-          <div class="field-group">
-            <label for="qrLight">Color de fondo</label>
-            <input type="color" id="qrLight" value="#FFFFFF" />
-          </div>
-        </div>
-
-        <div class="row-2">
-          <div class="field-group">
-            <label for="qrLevel">Corrección de errores</label>
-            <select id="qrLevel">
-              <option value="L">L — Baja (7%)</option>
-              <option value="M">M — Media (15%)</option>
-              <option value="Q">Q — Cuartil (25%)</option>
-              <option value="H" selected>H — Alta (30%, ideal con logo)</option>
-            </select>
-          </div>
-          <div class="field-group">
-            <label for="logoInput">Logo / Imagen central (opcional)</label>
-            <input type="file" id="logoInput" accept="image/*" />
-            <button type="button" class="btn btn-outline btn-sm hidden" id="clearLogoBtn">Quitar logo</button>
-          </div>
-        </div>
-      </section>
-
-      <aside class="card preview-card">
-        <h2>Vista previa en tiempo real</h2>
-        <div class="qr-box">
-          <canvas id="qrCanvas" width="320" height="320"></canvas>
-        </div>
-        <div class="stats" id="qrStats">Listo para generar tu código QR.</div>
-
-        <div class="actions">
-          <button class="btn btn-primary" id="downloadPngBtn" type="button">Descargar PNG</button>
-          <button class="btn btn-accent" id="downloadSvgBtn" type="button">Descargar SVG</button>
-          <button class="btn btn-outline" id="copyBtn" type="button">Copiar imagen</button>
-          <button class="btn btn-outline" id="shareBtn" type="button">Compartir</button>
-        </div>
-
-        <div id="actionAlert" class="alert"></div>
-      </aside>
+      <label for="size">Tamaño (px)</label>
+      <input id="size" type="number" value="320" min="128" max="1024" step="32" />
     </div>
 
-    <footer>
-      QR Full Generator · Procesamiento 100% local en tu navegador · Sin servidores ni rastreadores.
-    </footer>
+    <div class="card">
+      <div class="box">
+        <img id="qrImg" alt="Código QR" />
+      </div>
+      <div class="msg" id="msg">Listo</div>
+      <a class="btn" id="descargar" download="codigo-qr.png">Descargar PNG</a>
+    </div>
   </div>
 
   <script>
-    (() => {
-      const CDN_FALLBACKS = [
-        'https://unpkg.com/qrcode@1.5.3/build/qrcode.min.js',
-        'https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.3/qrcode.min.js'
-      ];
+    const tipo = document.getElementById('tipo');
+    const valor = document.getElementById('valor');
+    const size = document.getElementById('size');
+    const qrImg = document.getElementById('qrImg');
+    const descargar = document.getElementById('descargar');
+    const msg = document.getElementById('msg');
 
-      const state = {
-        type: 'url',
-        mediaMode: 'url',
-        uploadedDataUrl: '',
-        uploadedFileName: '',
-        logoImg: null,
-        lastPayload: 'https://github.com',
-        debounceTimer: null,
-        libReady: false
-      };
+    function armarTexto() {
+      const v = valor.value.trim();
+      if (!v) return '';
+      if (tipo.value === 'url') return /^https?:\/\//i.test(v) ? v : 'https://' + v;
+      if (tipo.value === 'tel') return 'tel:' + v;
+      if (tipo.value === 'email') return 'mailto:' + v;
+      return v;
+    }
 
-      const el = {
-        themeToggle: document.getElementById('themeToggle'),
-        typeTabs: document.getElementById('typeTabs'),
-        dynamicForm: document.getElementById('dynamicForm'),
-        formAlert: document.getElementById('formAlert'),
-        actionAlert: document.getElementById('actionAlert'),
-        qrCanvas: document.getElementById('qrCanvas'),
-        qrStats: document.getElementById('qrStats'),
-        qrSize: document.getElementById('qrSize'),
-        sizeLabel: document.getElementById('sizeLabel'),
-        qrMargin: document.getElementById('qrMargin'),
-        marginLabel: document.getElementById('marginLabel'),
-        qrDark: document.getElementById('qrDark'),
-        qrLight: document.getElementById('qrLight'),
-        qrLevel: document.getElementById('qrLevel'),
-        logoInput: document.getElementById('logoInput'),
-        clearLogoBtn: document.getElementById('clearLogoBtn'),
-        downloadPngBtn: document.getElementById('downloadPngBtn'),
-        downloadSvgBtn: document.getElementById('downloadSvgBtn'),
-        copyBtn: document.getElementById('copyBtn'),
-        shareBtn: document.getElementById('shareBtn')
-      };
-
-      function loadScript(src) {
-        return new Promise((resolve, reject) => {
-          const s = document.createElement('script');
-          s.src = src;
-          s.async = true;
-          s.onload = () => resolve(true);
-          s.onerror = () => reject(new Error('No cargó ' + src));
-          document.head.appendChild(s);
-        });
+    function actualizar() {
+      const texto = armarTexto();
+      const px = Math.min(1024, Math.max(128, parseInt(size.value || 320, 10)));
+      if (!texto) {
+        msg.textContent = 'Escribe algo para generar el QR.';
+        return;
       }
+      const url = `https://api.qrserver.com/v1/create-qr-code/?size=${px}x${px}&data=${encodeURIComponent(texto)}`;
+      qrImg.src = url;
+      descargar.href = url;
+      msg.textContent = `QR ${px}×${px} px`;
+    }
 
-      async function ensureQRLibrary() {
-        if (typeof window.QRCode !== 'undefined' && typeof window.QRCode.toCanvas === 'function') {
-          state.libReady = true;
-          return true;
-        }
-        const primary = document.getElementById('qrLibPrimary');
-        if (primary && !primary.dataset.done) {
-          await new Promise((res) => {
-            primary.addEventListener('load', res, { once: true });
-            primary.addEventListener('error', res, { once: true });
-            setTimeout(res, 1800);
-          });
-          primary.dataset.done = '1';
-          if (typeof window.QRCode !== 'undefined' && typeof window.QRCode.toCanvas === 'function') {
-            state.libReady = true;
-            return true;
-          }
-        }
-        for (const url of CDN_FALLBACKS) {
-          try {
-            await loadScript(url);
-            if (typeof window.QRCode !== 'undefined' && typeof window.QRCode.toCanvas === 'function') {
-              state.libReady = true;
-              return true;
-            }
-          } catch (_) {
-            // Intenta siguiente espejo
-          }
-        }
-        return false;
-      }
+    qrImg.onerror = () => {
+      msg.textContent = 'Tu red también bloqueó api.qrserver.com.';
+    };
 
-      el.themeToggle.addEventListener('click', () => {
-        const html = document.documentElement;
-        const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-        html.setAttribute('data-theme', next);
-        el.themeToggle.textContent = next === 'dark' ? 'Tema Claro' : 'Tema Oscuro';
-      });
-
-      function showAlert(target, message, kind = 'error') {
-        if (!message) {
-          target.className = 'alert';
-          target.textContent = '';
-          return;
-        }
-        target.className = `alert show ${kind}`;
-        target.textContent = message;
-      }
-
-      function renderForm(type) {
-        state.uploadedDataUrl = '';
-        state.uploadedFileName = '';
-        state.mediaMode = type === 'pdf' ? 'file' : 'url';
-        showAlert(el.formAlert, '');
-
-        const templates = {
-          url: `
-            <div class="field-group">
-              <label for="f_url">URL o enlace web</label>
-              <input type="url" id="f_url" placeholder="https://ejemplo.com" value="https://github.com" />
-              <div class="hint">Usa siempre https:// para que abra desde cualquier lugar del mundo.</div>
-            </div>`,
-          text: `
-            <div class="field-group">
-              <label for="f_text">Texto plano o nota</label>
-              <textarea id="f_text" placeholder="Escribe el mensaje o nota..."></textarea>
-            </div>`,
-          image: mediaTemplate('Imagen', 'image/*', 'https://ejemplo.com/imagen.jpg'),
-          video: mediaTemplate('Video (YouTube, Vimeo o archivo)', 'video/*', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'),
-          pdf: mediaTemplate('PDF / Documento', '.pdf,.doc,.docx,.txt', 'https://ejemplo.com/documento.pdf'),
-          audio: mediaTemplate('Audio', 'audio/*', 'https://ejemplo.com/audio.mp3'),
-          vcard: `
-            <div class="row-2">
-              <div class="field-group">
-                <label for="f_name">Nombre completo *</label>
-                <input type="text" id="f_name" placeholder="Juan Pérez" />
-              </div>
-              <div class="field-group">
-                <label for="f_org">Empresa / Institución</label>
-                <input type="text" id="f_org" placeholder="Mi Organización" />
-              </div>
-            </div>
-            <div class="row-2">
-              <div class="field-group">
-                <label for="f_tel">Teléfono *</label>
-                <input type="tel" id="f_tel" placeholder="+584121234567" />
-              </div>
-              <div class="field-group">
-                <label for="f_email">Correo electrónico</label>
-                <input type="email" id="f_email" placeholder="correo@ejemplo.com" />
-              </div>
-            </div>`,
-          wifi: `
-            <div class="row-2">
-              <div class="field-group">
-                <label for="f_ssid">Nombre de red (SSID) *</label>
-                <input type="text" id="f_ssid" placeholder="MiWiFi" />
-              </div>
-              <div class="field-group">
-                <label for="f_sec">Seguridad</label>
-                <select id="f_sec">
-                  <option value="WPA">WPA / WPA2 / WPA3</option>
-                  <option value="WEP">WEP</option>
-                  <option value="nopass">Sin contraseña</option>
-                </select>
-              </div>
-            </div>
-            <div class="field-group">
-              <label for="f_pass">Contraseña</label>
-              <input type="text" id="f_pass" placeholder="Contraseña de la red" />
-            </div>`,
-          email: `
-            <div class="field-group">
-              <label for="f_to">Destinatario *</label>
-              <input type="email" id="f_to" placeholder="destinatario@ejemplo.com" />
-            </div>
-            <div class="field-group">
-              <label for="f_subject">Asunto</label>
-              <input type="text" id="f_subject" placeholder="Consulta" />
-            </div>
-            <div class="field-group">
-              <label for="f_body">Cuerpo del mensaje</label>
-              <textarea id="f_body" placeholder="Escribe tu correo..."></textarea>
-            </div>`,
-          sms: `
-            <div class="field-group">
-              <label for="f_sms_tel">Número de teléfono *</label>
-              <input type="tel" id="f_sms_tel" placeholder="+584121234567" />
-            </div>
-            <div class="field-group">
-              <label for="f_sms_msg">Mensaje</label>
-              <textarea id="f_sms_msg" placeholder="Hola, te envío este mensaje..."></textarea>
-            </div>`,
-          geo: `
-            <div class="row-2">
-              <div class="field-group">
-                <label for="f_lat">Latitud *</label>
-                <input type="number" step="any" id="f_lat" placeholder="8.5897" />
-              </div>
-              <div class="field-group">
-                <label for="f_lng">Longitud *</label>
-                <input type="number" step="any" id="f_lng" placeholder="-71.1561" />
-              </div>
-            </div>
-            <div class="hint">Ejemplo Mérida, Venezuela: Latitud 8.5897, Longitud -71.1561</div>`,
-          event: `
-            <div class="field-group">
-              <label for="f_ev_title">Título del evento *</label>
-              <input type="text" id="f_ev_title" placeholder="Reunión de equipo" />
-            </div>
-            <div class="row-2">
-              <div class="field-group">
-                <label for="f_ev_start">Inicio *</label>
-                <input type="datetime-local" id="f_ev_start" />
-              </div>
-              <div class="field-group">
-                <label for="f_ev_end">Fin</label>
-                <input type="datetime-local" id="f_ev_end" />
-              </div>
-            </div>
-            <div class="field-group">
-              <label for="f_ev_loc">Lugar</label>
-              <input type="text" id="f_ev_loc" placeholder="Oficina / Dirección" />
-            </div>`
-        };
-
-        el.dynamicForm.innerHTML = templates[type] || '';
-        bindDynamicEvents();
-        scheduleGenerate();
-      }
-
-      function mediaTemplate(labelText, accept, placeholder) {
-        const isFileDefault = state.mediaMode === 'file';
-        return `
-          <div class="mode-switch">
-            <button type="button" id="modeUrlBtn" class="${!isFileDefault ? 'active' : ''}">Usar URL externa (recomendado)</button>
-            <button type="button" id="modeFileBtn" class="${isFileDefault ? 'active' : ''}">Subir archivo local</button>
-          </div>
-          <div id="mediaUrlWrap" class="${isFileDefault ? 'hidden' : ''}">
-            <div class="field-group">
-              <label for="f_media_url">URL pública de ${labelText}</label>
-              <input type="url" id="f_media_url" placeholder="${placeholder}" />
-              <div class="hint">Sube tu archivo a Google Drive, Dropbox, YouTube o GitHub y pega aquí el enlace público.</div>
-            </div>
-          </div>
-          <div id="mediaFileWrap" class="${!isFileDefault ? 'hidden' : ''}">
-            <div class="field-group">
-              <label for="f_media_file">Selecciona ${labelText}</label>
-              <input type="file" id="f_media_file" accept="${accept}" />
-              <div class="hint">Archivos menores a ~2MB se convierten a Base64. Un QR físico admite hasta ~2.9 KB de datos; si es mayor, usa una URL externa.</div>
-            </div>
-          </div>
-        `;
-      }
-
-      function bindDynamicEvents() {
-        const inputs = el.dynamicForm.querySelectorAll('input, select, textarea');
-        inputs.forEach((inp) => {
-          if (inp.id === 'f_media_file') {
-            inp.addEventListener('change', handleFileUpload);
-          } else {
-            inp.addEventListener('input', scheduleGenerate);
-            inp.addEventListener('change', scheduleGenerate);
-          }
-        });
-
-        const modeUrlBtn = document.getElementById('modeUrlBtn');
-        const modeFileBtn = document.getElementById('modeFileBtn');
-        if (modeUrlBtn && modeFileBtn) {
-          modeUrlBtn.addEventListener('click', () => {
-            state.mediaMode = 'url';
-            modeUrlBtn.classList.add('active');
-            modeFileBtn.classList.remove('active');
-            document.getElementById('mediaUrlWrap').classList.remove('hidden');
-            document.getElementById('mediaFileWrap').classList.add('hidden');
-            showAlert(el.formAlert, '');
-            scheduleGenerate();
-          });
-          modeFileBtn.addEventListener('click', () => {
-            state.mediaMode = 'file';
-            modeFileBtn.classList.add('active');
-            modeUrlBtn.classList.remove('active');
-            document.getElementById('mediaFileWrap').classList.remove('hidden');
-            document.getElementById('mediaUrlWrap').classList.add('hidden');
-            showAlert(el.formAlert, '');
-            scheduleGenerate();
-          });
-        }
-      }
-
-      function handleFileUpload(e) {
-        const file = e.target.files[0];
-        if (!file) return;
-        const maxAppBytes = 2 * 1024 * 1024;
-
-        if (file.size > maxAppBytes) {
-          state.uploadedDataUrl = '';
-          showAlert(
-            el.formAlert,
-            `El archivo "${file.name}" pesa ${(file.size / 1024 / 1024).toFixed(2)} MB (supera el límite de 2 MB). Usa "Usar URL externa".`,
-            'warn'
-          );
-          return;
-        }
-
-        const reader = new FileReader();
-        reader.onload = () => {
-          state.uploadedDataUrl = reader.result;
-          state.uploadedFileName = file.name;
-          if (state.uploadedDataUrl.length > 2900) {
-            showAlert(
-              el.formAlert,
-              `Base64 generado (${state.uploadedDataUrl.length} caracteres), pero supera la capacidad física del QR (~2.953 bytes). Usa una URL externa.`,
-              'warn'
-            );
-          } else {
-            showAlert(el.formAlert, `Archivo listo para QR (${state.uploadedDataUrl.length} caracteres).`, 'ok');
-          }
-          generateQR();
-        };
-        reader.readAsDataURL(file);
-      }
-
-      function val(id) {
-        const node = document.getElementById(id);
-        return node ? node.value.trim() : '';
-      }
-
-      function toICalDate(dtLocal) {
-        if (!dtLocal) return '';
-        return dtLocal.replace(/[-:]/g, '') + '00';
-      }
-
-      function buildPayload() {
-        switch (state.type) {
-          case 'url': {
-            let u = val('f_url');
-            if (!u) return { error: 'Ingresa una URL válida.' };
-            if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
-            return { data: u };
-          }
-          case 'text': {
-            const t = val('f_text');
-            if (!t) return { error: 'Escribe el texto que quieres codificar.' };
-            return { data: t };
-          }
-          case 'image':
-          case 'video':
-          case 'pdf':
-          case 'audio': {
-            if (state.mediaMode === 'url') {
-              let u = val('f_media_url');
-              if (!u) return { error: 'Pega una URL pública o cambia a "Subir archivo local".' };
-              if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
-              return { data: u };
-            }
-            if (!state.uploadedDataUrl) return { error: 'Selecciona un archivo o cambia a "Usar URL externa".' };
-            if (state.uploadedDataUrl.length > 2900) {
-              return { error: 'El archivo en Base64 excede la capacidad de un QR estándar. Usa una URL externa.' };
-            }
-            return { data: state.uploadedDataUrl };
-          }
-          case 'vcard': {
-            const name = val('f_name');
-            const tel = val('f_tel');
-            if (!name || !tel) return { error: 'Nombre y teléfono son obligatorios.' };
-            return {
-              data: [
-                'BEGIN:VCARD',
-                'VERSION:3.0',
-                `FN:${name}`,
-                val('f_org') ? `ORG:${val('f_org')}` : '',
-                `TEL:${tel}`,
-                val('f_email') ? `EMAIL:${val('f_email')}` : '',
-                'END:VCARD'
-              ].filter(Boolean).join('\n')
-            };
-          }
-          case 'wifi': {
-            const ssid = val('f_ssid');
-            if (!ssid) return { error: 'El nombre de red (SSID) es obligatorio.' };
-            const sec = val('f_sec') || 'WPA';
-            const pass = val('f_pass');
-            return { data: `WIFI:T:${sec};S:${ssid};P:${sec === 'nopass' ? '' : pass};;` };
-          }
-          case 'email': {
-            const to = val('f_to');
-            if (!to) return { error: 'El correo destinatario es obligatorio.' };
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
-              return { error: 'Completa un correo válido (ej. nombre@dominio.com).' };
-            }
-            const params = new URLSearchParams();
-            if (val('f_subject')) params.set('subject', val('f_subject'));
-            if (val('f_body')) params.set('body', val('f_body'));
-            const q = params.toString();
-            return { data: `mailto:${to}${q ? '?' + q : ''}` };
-          }
-          case 'sms': {
-            const tel = val('f_sms_tel');
-            if (!tel) return { error: 'El número de teléfono es obligatorio.' };
-            return { data: `smsto:${tel}:${val('f_sms_msg')}` };
-          }
-          case 'geo': {
-            const lat = val('f_lat');
-            const lng = val('f_lng');
-            if (!lat || !lng) return { error: 'Ingresa latitud y longitud.' };
-            return { data: `geo:${lat},${lng}` };
-          }
-          case 'event': {
-            const title = val('f_ev_title');
-            const start = val('f_ev_start');
-            if (!title || !start) return { error: 'Título y fecha de inicio son obligatorios.' };
-            const end = val('f_ev_end') || start;
-            return {
-              data: [
-                'BEGIN:VEVENT',
-                `SUMMARY:${title}`,
-                `DTSTART:${toICalDate(start)}`,
-                `DTEND:${toICalDate(end)}`,
-                val('f_ev_loc') ? `LOCATION:${val('f_ev_loc')}` : '',
-                'END:VEVENT'
-              ].filter(Boolean).join('\n')
-            };
-          }
-          default:
-            return { error: 'Tipo no soportado.' };
-        }
-      }
-
-      function scheduleGenerate() {
-        clearTimeout(state.debounceTimer);
-        state.debounceTimer = setTimeout(generateQR, 180);
-      }
-
-      function drawFallbackPlaceholder(size, light, dark, text) {
-        el.qrCanvas.width = size;
-        el.qrCanvas.height = size;
-        const ctx = el.qrCanvas.getContext('2d');
-        ctx.fillStyle = light;
-        ctx.fillRect(0, 0, size, size);
-        ctx.fillStyle = dark;
-        ctx.font = `${Math.max(12, Math.floor(size * 0.045))}px system-ui, sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.fillText(text, size / 2, size / 2);
-      }
-
-      async function generateQR() {
-        const size = parseInt(el.qrSize.value, 10);
-        const margin = parseInt(el.qrMargin.value, 10);
-        const dark = el.qrDark.value;
-        const light = el.qrLight.value;
-        const level = el.qrLevel.value;
-
-        el.sizeLabel.textContent = size;
-        el.marginLabel.textContent = margin;
-
-        const res = buildPayload();
-        if (res.error) {
-          el.qrStats.textContent = res.error;
-          return;
-        }
-
-        const ready = await ensureQRLibrary();
-        if (!ready) {
-          drawFallbackPlaceholder(size, light, dark, 'Sin librería QR');
-          showAlert(
-            el.formAlert,
-            'No se pudo cargar qrcode.min.js desde ningún CDN. Revisa bloqueadores de anuncios o tu conexión.',
-            'error'
-          );
-          return;
-        }
-
-        state.lastPayload = res.data;
-
-        try {
-          await QRCode.toCanvas(el.qrCanvas, res.data, {
-            width: size,
-            margin,
-            errorCorrectionLevel: level,
-            color: { dark, light }
-          });
-
-          if (state.logoImg) {
-            const ctx = el.qrCanvas.getContext('2d');
-            const logoSize = size * 0.2;
-            const x = (size - logoSize) / 2;
-            const y = (size - logoSize) / 2;
-            const r = logoSize / 2;
-            const cx = x + r;
-            const cy = y + r;
-
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(cx, cy, r + 5, 0, Math.PI * 2);
-            ctx.fillStyle = light;
-            ctx.fill();
-
-            ctx.beginPath();
-            ctx.arc(cx, cy, r, 0, Math.PI * 2);
-            ctx.clip();
-
-            const minSide = Math.min(state.logoImg.width, state.logoImg.height);
-            const sx = (state.logoImg.width - minSide) / 2;
-            const sy = (state.logoImg.height - minSide) / 2;
-            ctx.drawImage(state.logoImg, sx, sy, minSide, minSide, x, y, logoSize, logoSize);
-            ctx.restore();
-          }
-
-          el.qrStats.textContent = `${size}×${size} px · Corrección ${level} · ${res.data.length} caracteres`;
-          if (el.formAlert.classList.contains('error')) showAlert(el.formAlert, '');
-        } catch (err) {
-          showAlert(el.formAlert, `Error al generar QR: ${err && err.message ? err.message : 'contenido no válido'}`, 'error');
-        }
-      }
-
-      el.typeTabs.addEventListener('click', (e) => {
-        const btn = e.target.closest('.tab-btn');
-        if (!btn) return;
-        el.typeTabs.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.type = btn.dataset.type;
-        renderForm(state.type);
-      });
-
-      [el.qrSize, el.qrMargin, el.qrDark, el.qrLight, el.qrLevel].forEach((node) => {
-        node.addEventListener('input', scheduleGenerate);
-        node.addEventListener('change', scheduleGenerate);
-      });
-
-      el.logoInput.addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const img = new Image();
-        img.onload = () => {
-          state.logoImg = img;
-          el.clearLogoBtn.classList.remove('hidden');
-          generateQR();
-        };
-        img.src = URL.createObjectURL(file);
-      });
-
-      el.clearLogoBtn.addEventListener('click', () => {
-        state.logoImg = null;
-        el.logoInput.value = '';
-        el.clearLogoBtn.classList.add('hidden');
-        generateQR();
-      });
-
-      el.downloadPngBtn.addEventListener('click', () => {
-        const link = document.createElement('a');
-        link.download = `qr-full-${state.type}.png`;
-        link.href = el.qrCanvas.toDataURL('image/png');
-        link.click();
-        showAlert(el.actionAlert, 'Imagen PNG descargada.', 'ok');
-      });
-
-      el.downloadSvgBtn.addEventListener('click', async () => {
-        try {
-          const ready = await ensureQRLibrary();
-          if (!ready) throw new Error('Librería no disponible');
-          const svg = await QRCode.toString(state.lastPayload, {
-            type: 'svg',
-            width: parseInt(el.qrSize.value, 10),
-            margin: parseInt(el.qrMargin.value, 10),
-            errorCorrectionLevel: el.qrLevel.value,
-            color: { dark: el.qrDark.value, light: el.qrLight.value }
-          });
-          const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement('a');
-          link.download = `qr-full-${state.type}.svg`;
-          link.href = url;
-          link.click();
-          URL.revokeObjectURL(url);
-          showAlert(el.actionAlert, 'Archivo SVG descargado (sin logo incrustado).', 'ok');
-        } catch (err) {
-          showAlert(el.actionAlert, `Error al exportar SVG: ${err.message}`, 'error');
-        }
-      });
-
-      el.copyBtn.addEventListener('click', () => {
-        el.qrCanvas.toBlob(async (blob) => {
-          try {
-            if (!navigator.clipboard || !window.ClipboardItem) throw new Error('no-clipboard');
-            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-            showAlert(el.actionAlert, 'QR copiado al portapapeles.', 'ok');
-          } catch {
-            showAlert(el.actionAlert, 'Tu navegador no permite copiar imágenes directo; usa Descargar PNG.', 'warn');
-          }
-        }, 'image/png');
-      });
-
-      el.shareBtn.addEventListener('click', () => {
-        el.qrCanvas.toBlob(async (blob) => {
-          try {
-            const file = new File([blob], `qr-${state.type}.png`, { type: 'image/png' });
-            if (navigator.canShare && navigator.canShare({ files: [file] })) {
-              await navigator.share({
-                title: 'QR Full Generator',
-                text: 'Código QR generado con QR Full Generator',
-                files: [file]
-              });
-            } else if (navigator.share) {
-              await navigator.share({ title: 'Código QR', text: state.lastPayload });
-            } else {
-              throw new Error('no-share');
-            }
-          } catch {
-            showAlert(el.actionAlert, 'Compartir no está disponible en este navegador/dispositivo.', 'warn');
-          }
-        }, 'image/png');
-      });
-
-      renderForm('url');
-    })();
+    [tipo, valor, size].forEach(el => el.addEventListener('input', actualizar));
+    actualizar();
   </script>
 </body>
 </html>
