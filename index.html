@@ -3,143 +3,614 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QR Full Generator</title>
+  <title>PROYECTO CARACHE · QR Studio</title>
   <style>
+    :root {
+      --navy: #0A2540;
+      --gold: #F59E0B;
+      --gold-soft: rgba(245, 158, 11, 0.25);
+      --cyan: #38BDF8;
+      --glass: rgba(10, 25, 47, 0.62);
+      --glass-strong: rgba(10, 25, 47, 0.78);
+      --border: rgba(255, 255, 255, 0.16);
+      --text: #F8FAFC;
+      --muted: #CBD5E1;
+      --input-bg: rgba(6, 13, 24, 0.68);
+      --danger: #FCA5A5;
+      --ok: #6EE7B7;
+    }
+
+    * { box-sizing: border-box; }
+
     body {
-      font-family: system-ui, sans-serif;
-      background: #0A192F;
-      color: #F1F5F9;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       margin: 0;
-      padding: 20px;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        linear-gradient(135deg, rgba(6, 13, 24, 0.72), rgba(10, 37, 64, 0.58)),
+        url('./fondo.jpg') center center / cover no-repeat fixed,
+        #060d18;
+      display: flex;
+      flex-direction: column;
     }
-    .wrap {
-      max-width: 960px;
-      margin: 0 auto;
+
+    /* ===== PANTALLA DE INICIO (AUTH) ===== */
+    .auth-screen {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 32px clamp(20px, 6vw, 80px);
+    }
+
+    @media (max-width: 820px) {
+      .auth-screen { justify-content: center; padding: 24px 16px; }
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-top: 1px solid var(--gold-soft);
+      border-radius: 24px;
+      padding: 30px 26px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+    }
+
+    .brand-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid var(--gold-soft);
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .auth-card h1 {
+      margin: 0;
+      font-size: 1.9rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      line-height: 1.1;
+    }
+
+    .auth-card h1 span { color: var(--gold); }
+
+    .auth-author {
+      margin: 6px 0 20px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .auth-tabs {
       display: grid;
-      grid-template-columns: 1fr 340px;
-      gap: 20px;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 18px;
+      background: rgba(6, 13, 24, 0.5);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
     }
-    @media (max-width: 780px) { .wrap { grid-template-columns: 1fr; } }
-    .card {
-      background: #102440;
-      border: 1px solid rgba(56,189,248,0.25);
-      border-radius: 14px;
-      padding: 18px;
+
+    .auth-tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px;
+      border-radius: 9px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
     }
-    label { display: block; margin: 10px 0 5px; font-weight: 600; font-size: 0.9rem; }
+
+    .auth-tab.active {
+      background: linear-gradient(135deg, var(--gold), #d97706);
+      color: #09111e;
+    }
+
+    label {
+      display: block;
+      margin: 11px 0 5px;
+      font-weight: 600;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
     input, select, textarea {
       width: 100%;
-      padding: 10px;
-      border-radius: 8px;
-      border: 1px solid rgba(56,189,248,0.3);
-      background: #0A192F;
-      color: #fff;
-      box-sizing: border-box;
-    }
-    .box {
-      background: #fff;
-      padding: 14px;
+      padding: 11px 13px;
       border-radius: 12px;
-      text-align: center;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
-    #qrImg { width: 100%; max-width: 280px; height: auto; display: block; margin: 0 auto; }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+    }
+
     .btn {
       display: block;
       width: 100%;
-      margin-top: 12px;
-      padding: 11px;
+      margin-top: 16px;
+      padding: 12px 14px;
       border: 0;
-      border-radius: 8px;
-      background: #38BDF8;
-      color: #06101f;
-      font-weight: 700;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--gold), #d97706);
+      color: #09111e;
+      font-weight: 800;
+      font-size: 0.94rem;
       cursor: pointer;
       text-align: center;
       text-decoration: none;
+      transition: transform 0.14s, filter 0.2s;
     }
-    .msg { margin-top: 10px; font-size: 0.85rem; color: #94A3B8; text-align: center; }
-    .warn {
+
+    .btn:hover { filter: brightness(1.07); }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-ghost {
+      background: var(--glass-strong);
+      color: var(--text);
+      border: 1px solid var(--border);
       margin-top: 10px;
-      padding: 10px;
-      border-radius: 8px;
-      background: rgba(245,158,11,0.16);
-      border: 1px solid rgba(245,158,11,0.45);
-      color: #FCD34D;
+    }
+
+    .status-msg {
+      margin-top: 12px;
       font-size: 0.84rem;
+      min-height: 18px;
+      text-align: center;
+    }
+
+    .status-msg.err { color: var(--danger); }
+    .status-msg.ok { color: var(--ok); }
+
+    /* ===== PANEL PRINCIPAL (QR STUDIO) ===== */
+    .app-screen {
+      flex: 1;
+      padding: 24px 18px 28px;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-top: 1px solid var(--gold-soft);
+      border-radius: 20px;
+      padding: 16px 22px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar h1 { margin: 0; font-size: 1.35rem; font-weight: 900; }
+    .topbar h1 span { color: var(--gold); }
+    .topbar small { color: var(--muted); font-size: 0.84rem; }
+
+    .user-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .user-pill {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid var(--gold-soft);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .logout-btn {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+      padding: 7px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+
+    .wrap {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 840px) { .wrap { grid-template-columns: 1fr; } }
+
+    .glass-card {
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    .glass-card h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      color: var(--gold);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 560px) { .row-2 { grid-template-columns: 1fr; } }
+
+    .poster {
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--navy);
+      border-radius: 18px;
+      padding: 20px 18px;
+      text-align: center;
+    }
+
+    .poster-brand {
+      font-size: 0.8rem;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #b45309;
+      margin-bottom: 4px;
+    }
+
+    .poster-tagline { font-size: 0.9rem; color: #334155; margin-bottom: 14px; }
+
+    #qrImg {
+      width: 100%;
+      max-width: 260px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 10px;
+    }
+
+    .poster-foot {
+      margin-top: 12px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: 0.08em;
+    }
+
+    .warn {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      font-size: 0.83rem;
       display: none;
     }
-    .hint { font-size: 0.78rem; color: #94A3B8; margin-top: 5px; }
-    .hidden { display: none; }
+
+    .hint { font-size: 0.78rem; color: var(--muted); margin-top: 5px; }
+    .msg { margin-top: 10px; font-size: 0.84rem; color: var(--muted); text-align: center; }
+
+    /* ===== PIE DE PÁGINA ===== */
+    footer {
+      text-align: center;
+      padding: 14px 16px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      background: rgba(6, 13, 24, 0.65);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+    }
+
+    footer a {
+      color: var(--gold);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="card">
-      <h2>Generador QR con documentos y medios</h2>
 
-      <label for="tipo">Tipo de contenido</label>
-      <select id="tipo">
-        <option value="doc">Documento / PDF</option>
-        <option value="image">Imagen</option>
-        <option value="video">Video</option>
-        <option value="audio">Audio</option>
-        <option value="url">URL / Enlace</option>
-        <option value="text">Texto</option>
-        <option value="tel">Teléfono</option>
-        <option value="email">Correo</option>
-        <option value="wifi">WiFi</option>
-        <option value="vcard">Contacto (vCard)</option>
-      </select>
+  <!-- ===== 1. PANTALLA DE INICIO + LOGIN / REGISTRO ===== -->
+  <main id="authScreen" class="auth-screen">
+    <section class="auth-card">
+      <div class="brand-badge">Acceso Seguro · Glass Edition</div>
+      <h1>PROYECTO <span>CARACHE</span></h1>
+      <p class="auth-author">de Tomás Elías Valera Torrealba</p>
 
-      <div id="bloqueArchivo">
-        <label for="archivo">Subir archivo (opcional, solo si es muy liviano)</label>
-        <input id="archivo" type="file" accept=".pdf,.doc,.docx,.txt,image/*,video/*,audio/*" />
-        <div class="hint">Para PDFs, fotos o videos reales, lo más seguro es subirlos a Drive/Dropbox y pegar el enlace abajo.</div>
+      <div class="auth-tabs">
+        <button id="tabLogin" class="auth-tab active" type="button">Iniciar sesión</button>
+        <button id="tabRegister" class="auth-tab" type="button">Registrarse</button>
       </div>
 
-      <div id="bloqueValor">
-        <label id="lblValor" for="valor">Enlace público del documento / archivo</label>
-        <textarea id="valor" rows="3" placeholder="https://drive.google.com/..."></textarea>
+      <!-- Formulario Login -->
+      <form id="loginForm">
+        <label for="loginUser">Correo o usuario</label>
+        <input id="loginUser" type="text" placeholder="tu@correo.com" required />
+
+        <label for="loginPass">Contraseña</label>
+        <input id="loginPass" type="password" placeholder="••••••••" required />
+
+        <button class="btn" type="submit">Entrar a PROYECTO CARACHE</button>
+      </form>
+
+      <!-- Formulario Registro -->
+      <form id="registerForm" class="hidden">
+        <label for="regName">Nombre completo</label>
+        <input id="regName" type="text" placeholder="Tu nombre y apellido" required />
+
+        <label for="regEmail">Correo electrónico</label>
+        <input id="regEmail" type="email" placeholder="tu@correo.com" required />
+
+        <label for="regPass">Contraseña</label>
+        <input id="regPass" type="password" minlength="4" placeholder="Mínimo 4 caracteres" required />
+
+        <button class="btn" type="submit">Crear cuenta</button>
+      </form>
+
+      <div id="authMsg" class="status-msg"></div>
+    </section>
+  </main>
+
+  <!-- ===== 2. PANEL PRINCIPAL (QR STUDIO) ===== -->
+  <main id="appScreen" class="app-screen hidden">
+    <div class="container">
+      <header class="topbar">
+        <div>
+          <h1>PROYECTO <span>CARACHE</span></h1>
+          <small>de Tomás Elías Valera Torrealba · Generador QR Glass</small>
+        </div>
+        <div class="user-area">
+          <span id="welcomeUser" class="user-pill">Usuario</span>
+          <button id="logoutBtn" class="logout-btn" type="button">Cerrar sesión</button>
+        </div>
+      </header>
+
+      <div class="wrap">
+        <section class="glass-card">
+          <h2>Configurar QR promocional</h2>
+
+          <div class="row-2">
+            <div>
+              <label for="marca">Título en tarjeta</label>
+              <input id="marca" type="text" value="PROYECTO CARACHE" />
+            </div>
+            <div>
+              <label for="eslogan">Llamado a la acción</label>
+              <input id="eslogan" type="text" value="Escanea para ver el archivo" />
+            </div>
+          </div>
+
+          <label for="tipo">Tipo de contenido</label>
+          <select id="tipo">
+            <option value="doc">Documento / PDF</option>
+            <option value="image">Imagen</option>
+            <option value="video">Video</option>
+            <option value="audio">Audio</option>
+            <option value="url">URL / Enlace</option>
+            <option value="text">Texto</option>
+            <option value="tel">Teléfono</option>
+            <option value="email">Correo</option>
+            <option value="wifi">WiFi</option>
+            <option value="vcard">Contacto (vCard)</option>
+          </select>
+
+          <div id="bloqueArchivo">
+            <label for="archivo">Subir archivo (opcional, solo si es muy liviano)</label>
+            <input id="archivo" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,image/*,video/*,audio/*" />
+            <div class="hint">Para PDFs o fotos reales, súbelos a Drive/Dropbox y pega el enlace público abajo.</div>
+          </div>
+
+          <div id="bloqueValor">
+            <label id="lblValor" for="valor">Enlace público del documento / PDF</label>
+            <textarea id="valor" rows="3" placeholder="https://drive.google.com/..."></textarea>
+          </div>
+
+          <div id="bloqueWifi" class="hidden">
+            <label for="ssid">Nombre WiFi (SSID)</label>
+            <input id="ssid" type="text" placeholder="MiRedWiFi" />
+            <div class="row-2">
+              <div>
+                <label for="pass">Contraseña</label>
+                <input id="pass" type="text" placeholder="12345678" />
+              </div>
+              <div>
+                <label for="sec">Seguridad</label>
+                <select id="sec">
+                  <option value="WPA">WPA/WPA2</option>
+                  <option value="WEP">WEP</option>
+                  <option value="nopass">Sin clave</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div id="bloqueVcard" class="hidden">
+            <label for="vcNombre">Nombre</label>
+            <input id="vcNombre" type="text" placeholder="Nombre o negocio" />
+            <div class="row-2">
+              <div>
+                <label for="vcTel">Teléfono</label>
+                <input id="vcTel" type="text" placeholder="+584124271412" />
+              </div>
+              <div>
+                <label for="vcMail">Correo</label>
+                <input id="vcMail" type="text" placeholder="proyectocarache@gmail.com" />
+              </div>
+            </div>
+          </div>
+
+          <label for="size">Resolución del QR (px)</label>
+          <input id="size" type="number" value="320" min="128" max="1024" step="32" />
+
+          <div class="warn" id="warnBox"></div>
+        </section>
+
+        <aside class="glass-card">
+          <h2>Vista previa promocional</h2>
+          <div class="poster">
+            <div class="poster-brand" id="outMarca">PROYECTO CARACHE</div>
+            <div class="poster-tagline" id="outEslogan">Escanea para ver el archivo</div>
+            <img id="qrImg" alt="Código QR" />
+            <div class="poster-foot">ESCÁNEAME</div>
+          </div>
+          <div class="msg" id="msg">Pega un enlace o completa los datos.</div>
+          <a class="btn" id="descargar" download="proyecto-carache-qr.png">Descargar QR</a>
+          <button class="btn btn-ghost" id="copiarLink" type="button">Copiar enlace de la app</button>
+        </aside>
       </div>
-
-      <div id="bloqueWifi" class="hidden">
-        <label for="ssid">Nombre WiFi (SSID)</label>
-        <input id="ssid" type="text" placeholder="MiRedWiFi" />
-        <label for="pass">Contraseña</label>
-        <input id="pass" type="text" placeholder="12345678" />
-        <label for="sec">Seguridad</label>
-        <select id="sec">
-          <option value="WPA">WPA/WPA2</option>
-          <option value="WEP">WEP</option>
-          <option value="nopass">Sin clave</option>
-        </select>
-      </div>
-
-      <div id="bloqueVcard" class="hidden">
-        <label for="vcNombre">Nombre</label>
-        <input id="vcNombre" type="text" placeholder="Tomás Valera" />
-        <label for="vcTel">Teléfono</label>
-        <input id="vcTel" type="text" placeholder="+584124271412" />
-        <label for="vcMail">Correo</label>
-        <input id="vcMail" type="text" placeholder="correo@ejemplo.com" />
-      </div>
-
-      <label for="size">Tamaño (px)</label>
-      <input id="size" type="number" value="320" min="128" max="1024" step="32" />
-
-      <div class="warn" id="warnBox"></div>
     </div>
+  </main>
 
-    <div class="card">
-      <div class="box">
-        <img id="qrImg" alt="Código QR" />
-      </div>
-      <div class="msg" id="msg">Pega un enlace o sube un archivo pequeño.</div>
-      <a class="btn" id="descargar" download="codigo-qr.png">Descargar PNG</a>
-    </div>
-  </div>
+  <footer>
+    <strong>PROYECTO CARACHE</strong> · Tomás Elías Valera Torrealba · Contacto:
+    <a href="mailto:proyectocarache@gmail.com">proyectocarache@gmail.com</a>
+  </footer>
 
   <script>
+    // ===== GESTIÓN DE USUARIOS (LocalStorage) =====
+    const USERS_KEY = 'pc_users_v1';
+    const SESSION_KEY = 'pc_session_v1';
+
+    const authScreen = document.getElementById('authScreen');
+    const appScreen = document.getElementById('appScreen');
+    const tabLogin = document.getElementById('tabLogin');
+    const tabRegister = document.getElementById('tabRegister');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const authMsg = document.getElementById('authMsg');
+    const welcomeUser = document.getElementById('welcomeUser');
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    function getUsers() {
+      try { return JSON.parse(localStorage.getItem(USERS_KEY)) || []; }
+      catch { return []; }
+    }
+
+    function saveUsers(list) {
+      localStorage.setItem(USERS_KEY, JSON.stringify(list));
+    }
+
+    function setAuthMsg(text, kind = 'err') {
+      authMsg.textContent = text;
+      authMsg.className = 'status-msg ' + kind;
+    }
+
+    function showApp(user) {
+      authScreen.classList.add('hidden');
+      appScreen.classList.remove('hidden');
+      welcomeUser.textContent = user.name || user.email;
+    }
+
+    function showAuth() {
+      appScreen.classList.add('hidden');
+      authScreen.classList.remove('hidden');
+      setAuthMsg('');
+    }
+
+    tabLogin.addEventListener('click', () => {
+      tabLogin.classList.add('active');
+      tabRegister.classList.remove('active');
+      loginForm.classList.remove('hidden');
+      registerForm.classList.add('hidden');
+      setAuthMsg('');
+    });
+
+    tabRegister.addEventListener('click', () => {
+      tabRegister.classList.add('active');
+      tabLogin.classList.remove('active');
+      registerForm.classList.remove('hidden');
+      loginForm.classList.add('hidden');
+      setAuthMsg('');
+    });
+
+    registerForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim().toLowerCase();
+      const pass = document.getElementById('regPass').value;
+
+      const users = getUsers();
+      if (users.some(u => u.email === email)) {
+        setAuthMsg('Ese correo ya está registrado. Inicia sesión.', 'err');
+        return;
+      }
+      const newUser = { name, email, pass };
+      users.push(newUser);
+      saveUsers(users);
+      localStorage.setItem(SESSION_KEY, JSON.stringify(newUser));
+      setAuthMsg('Cuenta creada correctamente.', 'ok');
+      setTimeout(() => showApp(newUser), 350);
+    });
+
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const userVal = document.getElementById('loginUser').value.trim().toLowerCase();
+      const pass = document.getElementById('loginPass').value;
+
+      const users = getUsers();
+      const found = users.find(u =>
+        (u.email === userVal || (u.name && u.name.toLowerCase() === userVal)) && u.pass === pass
+      );
+
+      if (!found) {
+        setAuthMsg('Credenciales incorrectas. Si es tu primera vez, regístrate.', 'err');
+        return;
+      }
+      localStorage.setItem(SESSION_KEY, JSON.stringify(found));
+      showApp(found);
+    });
+
+    logoutBtn.addEventListener('click', () => {
+      localStorage.removeItem(SESSION_KEY);
+      showAuth();
+    });
+
+    // Sesión activa al cargar
+    try {
+      const saved = JSON.parse(localStorage.getItem(SESSION_KEY));
+      if (saved && saved.email) showApp(saved);
+    } catch {}
+
+    // ===== LÓGICA DEL GENERADOR QR =====
+    const marca = document.getElementById('marca');
+    const eslogan = document.getElementById('eslogan');
+    const outMarca = document.getElementById('outMarca');
+    const outEslogan = document.getElementById('outEslogan');
     const tipo = document.getElementById('tipo');
     const archivo = document.getElementById('archivo');
     const valor = document.getElementById('valor');
@@ -151,10 +622,16 @@
     const size = document.getElementById('size');
     const qrImg = document.getElementById('qrImg');
     const descargar = document.getElementById('descargar');
+    const copiarLink = document.getElementById('copiarLink');
     const msg = document.getElementById('msg');
     const warnBox = document.getElementById('warnBox');
 
     let dataUrlArchivo = '';
+
+    function syncPromo() {
+      outMarca.textContent = (marca.value.trim() || 'PROYECTO CARACHE').toUpperCase();
+      outEslogan.textContent = eslogan.value.trim() || 'Escanea para acceder';
+    }
 
     function mostrarAviso(texto) {
       if (!texto) {
@@ -185,7 +662,7 @@
         valor.placeholder = 'https://.../imagen.jpg';
       } else if (t === 'video') {
         archivo.accept = 'video/*';
-        lblValor.textContent = 'Enlace público del video (YouTube, Drive, etc.)';
+        lblValor.textContent = 'Enlace público del video';
         valor.placeholder = 'https://youtube.com/...';
       } else if (t === 'audio') {
         archivo.accept = 'audio/*';
@@ -199,7 +676,7 @@
         valor.placeholder = '+584124271412';
       } else if (t === 'email') {
         lblValor.textContent = 'Correo electrónico';
-        valor.placeholder = 'correo@ejemplo.com';
+        valor.placeholder = 'proyectocarache@gmail.com';
       } else {
         lblValor.textContent = 'Texto';
         valor.placeholder = 'Escribe aquí...';
@@ -217,7 +694,7 @@
       if (!f) return actualizar();
 
       if (f.size > 2 * 1024 * 1024) {
-        mostrarAviso(`"${f.name}" pesa ${(f.size / 1024 / 1024).toFixed(2)} MB (supera 2 MB). Súbelo a Google Drive o Dropbox y pega el enlace público.`);
+        mostrarAviso(`"${f.name}" pesa ${(f.size / 1024 / 1024).toFixed(2)} MB (supera 2 MB). Súbelo a Drive/Dropbox y pega el enlace público.`);
         return actualizar();
       }
 
@@ -225,7 +702,7 @@
       reader.onload = () => {
         const b64 = String(reader.result || '');
         if (b64.length > 2200) {
-          mostrarAviso(`"${f.name}" es demasiado grande para incrustarse dentro de un QR físico. Súbelo a Drive/Dropbox y usa su enlace público.`);
+          mostrarAviso(`"${f.name}" es demasiado grande para un QR físico. Usa su enlace público.`);
           dataUrlArchivo = '';
         } else {
           mostrarAviso('');
@@ -275,19 +752,30 @@
       const url = `https://api.qrserver.com/v1/create-qr-code/?size=${px}x${px}&data=${encodeURIComponent(texto)}`;
       qrImg.src = url;
       descargar.href = url;
-      msg.textContent = `QR ${px}×${px} px listo`;
+      msg.textContent = `QR ${px}×${px} px listo para compartir`;
     }
 
     qrImg.onerror = () => {
-      msg.textContent = 'No se pudo cargar la imagen del QR (revisa el tamaño o tu red).';
+      msg.textContent = 'No se pudo cargar la imagen del QR.';
     };
 
+    copiarLink.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        msg.textContent = 'Enlace de la app copiado.';
+      } catch {
+        msg.textContent = 'Copia el enlace desde la barra del navegador.';
+      }
+    });
+
+    [marca, eslogan].forEach((n) => n.addEventListener('input', syncPromo));
     tipo.addEventListener('change', configurarCampos);
     [valor, size, 'ssid', 'pass', 'sec', 'vcNombre', 'vcTel', 'vcMail'].forEach((id) => {
       const node = typeof id === 'string' ? document.getElementById(id) : id;
       if (node) node.addEventListener('input', actualizar);
     });
 
+    syncPromo();
     configurarCampos();
   </script>
 </body>
