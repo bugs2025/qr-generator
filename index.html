@@ -2,8 +2,17 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>PROYECTO CARACHE · Centro de Supermando</title>
+
+  <!-- PWA / Android / iPhone -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0A2540" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Carache QR" />
+  <link rel="apple-touch-icon" href="./fondo.jpg" />
+
   <style>
     :root {
       --navy: #0A2540;
@@ -21,95 +30,110 @@
       --danger: #F87171;
       --wa: #22C55E;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; width: 100%; overflow-x: hidden; }
     body {
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      margin: 0; min-height: 100vh; color: var(--text);
+      min-height: 100vh;
+      min-height: 100dvh;
+      color: var(--text);
       background:
         linear-gradient(135deg, rgba(6, 13, 24, 0.82), rgba(10, 37, 64, 0.68)),
-        url('./fondo.jpg') center center / cover no-repeat fixed,
+        url('./fondo.jpg') center center / cover no-repeat,
         #060d18;
-      display: flex; flex-direction: column;
+      display: flex;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+    @media (min-width: 961px) {
+      body { background-attachment: fixed; }
     }
     .hidden { display: none !important; }
 
     /* ===== AUTH ===== */
     .auth-screen {
       flex: 1; display: flex; align-items: center; justify-content: flex-start;
-      padding: 28px clamp(18px, 6vw, 76px);
+      padding: 28px clamp(16px, 6vw, 76px);
     }
-    @media (max-width: 860px) { .auth-screen { justify-content: center; padding: 20px 14px; } }
+    @media (max-width: 860px) { .auth-screen { justify-content: center; padding: 18px 12px; } }
     .auth-card {
       width: 100%; max-width: 510px;
       background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border); border-top: 1px solid var(--gold-soft);
-      border-radius: 24px; padding: 28px 24px; box-shadow: 0 28px 70px rgba(0,0,0,0.6);
+      border-radius: 24px; padding: 24px 20px; box-shadow: 0 28px 70px rgba(0,0,0,0.6);
     }
     .badge {
       display: inline-block; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.14em;
       text-transform: uppercase; color: var(--gold); background: rgba(245,158,11,0.12);
       border: 1px solid var(--gold-soft); padding: 4px 11px; border-radius: 999px; margin-bottom: 10px;
     }
-    .auth-card h1 { margin: 0; font-size: 1.85rem; font-weight: 900; line-height: 1.1; }
+    .auth-card h1 { margin: 0; font-size: 1.75rem; font-weight: 900; line-height: 1.1; }
     .auth-card h1 span { color: var(--gold); }
     .auth-author { margin: 6px 0 18px; font-size: 0.9rem; color: var(--muted); }
     .auth-tabs {
       display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 16px;
       background: rgba(6,13,24,0.55); padding: 5px; border-radius: 12px; border: 1px solid var(--border);
     }
-    .auth-tab { border: 0; background: transparent; color: var(--muted); padding: 9px; border-radius: 9px; font-weight: 700; cursor: pointer; }
+    .auth-tab {
+      border: 0; background: transparent; color: var(--muted); padding: 11px 8px;
+      border-radius: 9px; font-weight: 700; font-size: 0.9rem; cursor: pointer; min-height: 44px;
+    }
     .auth-tab.active { background: linear-gradient(135deg, var(--gold), #d97706); color: #09111e; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 560px) { .row-2 { grid-template-columns: 1fr; } }
     label { display: block; margin: 10px 0 5px; font-weight: 600; font-size: 0.82rem; color: var(--muted); }
     input, select, textarea {
-      width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--input-bg); color: var(--text); font-size: 0.9rem; outline: none;
+      width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--input-bg); color: var(--text); font-size: 16px; outline: none;
     }
-    input[type="checkbox"] { width: auto; accent-color: var(--gold); cursor: pointer; }
+    input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--gold); cursor: pointer; }
     input:focus, select:focus, textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(245,158,11,0.14); }
 
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
-      margin-top: 14px; padding: 10px 14px; border: 0; border-radius: 12px;
+      margin-top: 12px; padding: 12px 14px; border: 0; border-radius: 12px; min-height: 44px;
       background: linear-gradient(135deg, var(--gold), #d97706); color: #09111e;
-      font-weight: 800; font-size: 0.9rem; cursor: pointer; text-decoration: none;
+      font-weight: 800; font-size: 0.92rem; cursor: pointer; text-decoration: none;
     }
     .btn-ghost { background: var(--glass-strong); color: var(--text); border: 1px solid var(--border); margin-top: 8px; }
-    .btn-sm { width: auto; margin-top: 0; padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+    .btn-sm { width: auto; margin-top: 0; padding: 7px 11px; font-size: 0.78rem; border-radius: 8px; min-height: 36px; }
     .btn-ok { background: rgba(16,185,129,0.2); color: var(--ok); border: 1px solid rgba(16,185,129,0.45); }
     .btn-warn { background: rgba(245,158,11,0.2); color: var(--warn); border: 1px solid rgba(245,158,11,0.45); }
     .btn-danger { background: rgba(239,68,68,0.2); color: var(--danger); border: 1px solid rgba(239,68,68,0.45); }
     .btn-wa { background: rgba(34,197,94,0.2); color: #86efac; border: 1px solid rgba(34,197,94,0.5); }
     .btn-info { background: rgba(56,189,248,0.18); color: #bae6fd; border: 1px solid rgba(56,189,248,0.45); }
 
-    .status-msg { margin-top: 12px; font-size: 0.84rem; min-height: 18px; text-align: center; }
+    .status-msg { margin-top: 12px; font-size: 0.86rem; min-height: 18px; text-align: center; }
     .status-msg.err { color: var(--danger); }
     .status-msg.ok { color: var(--ok); }
     .status-msg.warn { color: var(--warn); }
 
     /* ===== LAYOUT APP ===== */
-    .app-screen { flex: 1; padding: 18px 16px 28px; }
-    .shell { max-width: 1360px; margin: 0 auto; display: grid; grid-template-columns: 250px 1fr; gap: 18px; align-items: start; }
+    .app-screen { flex: 1; padding: 14px 12px 24px; }
+    .shell { max-width: 1360px; margin: 0 auto; display: grid; grid-template-columns: 250px 1fr; gap: 16px; align-items: start; }
     .shell.no-sidebar { grid-template-columns: 1fr; max-width: 1120px; }
-    @media (max-width: 960px) { .shell { grid-template-columns: 1fr; } }
+    @media (max-width: 960px) { .shell { grid-template-columns: 1fr; gap: 12px; } }
 
     .sidebar {
       background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border); border-top: 1px solid var(--gold-soft);
-      border-radius: 22px; padding: 18px 14px; position: sticky; top: 18px;
+      border-radius: 20px; padding: 16px 12px; position: sticky; top: 14px;
       box-shadow: 0 20px 50px rgba(0,0,0,0.42);
     }
-    .side-brand { padding: 4px 8px 14px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
-    .side-brand h2 { margin: 0; font-size: 1.15rem; font-weight: 900; }
+    .side-brand { padding: 4px 8px 12px; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
+    .side-brand h2 { margin: 0; font-size: 1.1rem; font-weight: 900; }
     .side-brand h2 span { color: var(--gold); }
     .side-brand small { color: var(--muted); font-size: 0.76rem; }
 
     .side-nav { display: flex; flex-direction: column; gap: 6px; }
     .side-btn {
-      display: flex; align-items: center; justify-content: space-between;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
       width: 100%; border: 1px solid transparent; background: transparent; color: var(--muted);
-      padding: 10px 12px; border-radius: 12px; font-weight: 700; font-size: 0.88rem; cursor: pointer; text-align: left;
+      padding: 10px 12px; border-radius: 12px; font-weight: 700; font-size: 0.86rem; cursor: pointer;
+      text-align: left; white-space: nowrap; min-height: 44px;
     }
     .side-btn:hover { background: rgba(255,255,255,0.06); color: var(--text); }
     .side-btn.active { background: linear-gradient(135deg, var(--gold), #d97706); color: #09111e; }
@@ -120,7 +144,7 @@
     .side-btn.active .count-badge { background: #09111e; color: var(--gold); }
 
     .cloud-box {
-      margin-top: 14px; padding: 11px; border-radius: 14px;
+      margin-top: 12px; padding: 10px; border-radius: 14px;
       background: rgba(6,13,24,0.55); border: 1px solid var(--border); font-size: 0.78rem; color: var(--muted);
     }
     .pulse {
@@ -130,34 +154,48 @@
     }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
-    .main-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    /* Sidebar móvil horizontal deslizable */
+    @media (max-width: 960px) {
+      .sidebar { position: static; padding: 12px; }
+      .side-brand { display: none; }
+      .side-nav {
+        flex-direction: row; overflow-x: auto; padding-bottom: 4px;
+        -webkit-overflow-scrolling: touch; scrollbar-width: none;
+      }
+      .side-nav::-webkit-scrollbar { display: none; }
+      .side-btn { width: auto; flex: 0 0 auto; border: 1px solid var(--border); background: rgba(6,13,24,0.45); }
+      .cloud-box { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+      .cloud-box button { width: auto !important; margin-top: 0 !important; }
+    }
+
+    .main-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
     .topbar {
       background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border); border-top: 1px solid var(--gold-soft);
-      border-radius: 20px; padding: 14px 20px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      border-radius: 18px; padding: 12px 16px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
     }
-    .topbar h1 { margin: 0; font-size: 1.25rem; font-weight: 900; }
+    .topbar h1 { margin: 0; font-size: 1.15rem; font-weight: 900; }
     .topbar h1 span { color: var(--gold); }
-    .topbar small { color: var(--muted); font-size: 0.82rem; }
-    .user-area { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .pill { padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; border: 1px solid var(--gold-soft); background: rgba(245,158,11,0.14); }
+    .topbar small { color: var(--muted); font-size: 0.8rem; }
+    .user-area { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pill { padding: 5px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; border: 1px solid var(--gold-soft); background: rgba(245,158,11,0.14); }
     .pill-admin { border-color: rgba(56,189,248,0.5); background: rgba(56,189,248,0.16); color: #BAE6FD; }
 
     .glass-card {
       background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--border); border-radius: 22px; padding: 20px;
+      border: 1px solid var(--border); border-radius: 20px; padding: 16px;
       box-shadow: 0 20px 50px rgba(0,0,0,0.42);
     }
-    .glass-card h2 { margin: 0 0 12px; font-size: 1.05rem; color: var(--gold); }
+    .glass-card h2 { margin: 0 0 12px; font-size: 1.02rem; color: var(--gold); }
 
     /* ===== KPIs & CHARTS ===== */
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .kpi { background: rgba(6,13,24,0.55); border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
-    .kpi span { font-size: 0.76rem; color: var(--muted); display: block; }
-    .kpi strong { font-size: 1.6rem; color: var(--gold); }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: rgba(6,13,24,0.55); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .kpi span { font-size: 0.74rem; color: var(--muted); display: block; }
+    .kpi strong { font-size: 1.45rem; color: var(--gold); }
 
-    .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
     @media (max-width: 780px) { .charts-grid { grid-template-columns: 1fr; } }
     .bar-row { margin-bottom: 10px; }
     .bar-head { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
@@ -166,42 +204,42 @@
 
     /* ===== TOOLBAR & TABLE ===== */
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-    .toolbar-left, .toolbar-right { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .search-input { width: 240px; max-width: 100%; padding: 8px 12px; border-radius: 10px; }
+    .toolbar-left, .toolbar-right { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; width: 100%; }
+    @media (min-width: 760px) { .toolbar-left, .toolbar-right { width: auto; } }
+    .search-input { width: 100%; max-width: 280px; padding: 9px 12px; border-radius: 10px; }
     .chip {
       border: 1px solid var(--border); background: rgba(6,13,24,0.5); color: var(--muted);
-      padding: 6px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+      padding: 7px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer; min-height: 36px;
     }
     .chip.active { background: var(--gold); color: #09111e; border-color: transparent; }
 
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
-    th { color: var(--muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; }
-    .st { padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; display: inline-block; }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: 680px; }
+    th, td { padding: 9px 7px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    th { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .st { padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; display: inline-block; }
     .st-pending { background: rgba(251,191,36,0.18); color: var(--warn); }
     .st-approved { background: rgba(52,211,153,0.18); color: var(--ok); }
     .st-rejected { background: rgba(248,113,113,0.18); color: var(--danger); }
     .ops { display: flex; gap: 5px; flex-wrap: wrap; }
 
-    /* ===== SWITCH ===== */
     .switch-row {
       display: flex; justify-content: space-between; align-items: center; gap: 12px;
       background: rgba(6,13,24,0.55); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px;
     }
 
     /* ===== QR STUDIO ===== */
-    .wrap { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; align-items: start; }
+    .wrap { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; }
     @media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } }
-    .poster { background: rgba(255,255,255,0.96); color: var(--navy); border-radius: 18px; padding: 20px 18px; text-align: center; }
+    .poster { background: rgba(255,255,255,0.96); color: var(--navy); border-radius: 18px; padding: 18px 14px; text-align: center; }
     .poster-brand { font-size: 0.8rem; font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; color: #b45309; margin-bottom: 4px; }
-    .poster-tagline { font-size: 0.9rem; color: #334155; margin-bottom: 14px; }
-    #qrImg { width: 100%; max-width: 260px; height: auto; display: block; margin: 0 auto; border-radius: 10px; }
-    .poster-foot { margin-top: 12px; font-size: 0.76rem; font-weight: 800; color: var(--navy); letter-spacing: 0.08em; }
-    .warn-box { margin-top: 12px; padding: 11px 13px; border-radius: 12px; background: rgba(245,158,11,0.16); border: 1px solid rgba(245,158,11,0.45); color: #fde68a; font-size: 0.83rem; display: none; }
+    .poster-tagline { font-size: 0.9rem; color: #334155; margin-bottom: 12px; }
+    #qrImg { width: 100%; max-width: 250px; height: auto; display: block; margin: 0 auto; border-radius: 10px; }
+    .poster-foot { margin-top: 10px; font-size: 0.76rem; font-weight: 800; color: var(--navy); letter-spacing: 0.08em; }
+    .warn-box { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(245,158,11,0.16); border: 1px solid rgba(245,158,11,0.45); color: #fde68a; font-size: 0.82rem; display: none; }
     .hint { font-size: 0.78rem; color: var(--muted); margin-top: 5px; }
     .msg { margin-top: 10px; font-size: 0.84rem; color: var(--muted); text-align: center; }
-    .pending-card { max-width: 540px; margin: 40px auto; text-align: center; }
+    .pending-card { max-width: 540px; margin: 30px auto; text-align: center; }
 
     /* ===== MODAL ===== */
     .modal-backdrop {
@@ -210,15 +248,15 @@
     }
     .modal {
       width: 100%; max-width: 480px; background: #0d2137; border: 1px solid var(--gold-soft);
-      border-radius: 20px; padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+      border-radius: 20px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,0.65); max-height: 90dvh; overflow-y: auto;
     }
     .modal h3 { margin: 0 0 12px; color: var(--gold); }
     .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 0.84rem; margin-bottom: 12px; }
-    .detail-item { background: rgba(6,13,24,0.55); border: 1px solid var(--border); padding: 9px; border-radius: 10px; }
+    .detail-item { background: rgba(6,13,24,0.55); border: 1px solid var(--border); padding: 9px; border-radius: 10px; word-break: break-word; }
     .detail-item small { color: var(--muted); display: block; font-size: 0.72rem; }
 
     footer {
-      text-align: center; padding: 14px 16px; font-size: 0.84rem; color: var(--muted);
+      text-align: center; padding: 12px 14px; font-size: 0.8rem; color: var(--muted);
       background: rgba(6,13,24,0.72); backdrop-filter: blur(10px); border-top: 1px solid var(--border);
     }
     footer a { color: var(--gold); text-decoration: none; font-weight: 700; }
@@ -235,7 +273,7 @@
   <!-- ===== 1. INICIO / LOGIN / REGISTRO ===== -->
   <main id="authScreen" class="auth-screen">
     <section class="auth-card">
-      <div class="badge">Supabase Real · Glass Edition</div>
+      <div class="badge">Supabase Real · PWA Móvil</div>
       <h1>PROYECTO <span>CARACHE</span></h1>
       <p class="auth-author">de Tomás Elías Valera Torrealba</p>
 
@@ -246,9 +284,9 @@
 
       <form id="loginForm">
         <label for="loginEmail">Correo electrónico</label>
-        <input id="loginEmail" type="email" placeholder="proyectocarache@gmail.com" required />
+        <input id="loginEmail" type="email" placeholder="proyectocarache@gmail.com" autocomplete="email" required />
         <label for="loginPass">Contraseña</label>
-        <input id="loginPass" type="password" placeholder="••••••••" required />
+        <input id="loginPass" type="password" placeholder="••••••••" autocomplete="current-password" required />
         <button class="btn" type="submit">Entrar</button>
       </form>
 
@@ -261,17 +299,17 @@
           <div><label for="regApellido">Apellidos *</label><input id="regApellido" type="text" required /></div>
         </div>
         <div class="row-2">
-          <div><label for="regCedula">Cédula / ID *</label><input id="regCedula" type="text" required /></div>
-          <div><label for="regTel">Teléfono *</label><input id="regTel" type="tel" required /></div>
+          <div><label for="regCedula">Cédula / ID *</label><input id="regCedula" type="text" inputmode="numeric" required /></div>
+          <div><label for="regTel">Teléfono *</label><input id="regTel" type="tel" inputmode="tel" required /></div>
         </div>
         <div class="row-2">
           <div><label for="regEstado">Estado / Provincia *</label><input id="regEstado" type="text" required /></div>
           <div><label for="regCiudad">Ciudad / Municipio *</label><input id="regCiudad" type="text" required /></div>
         </div>
         <label for="regEmail">Correo electrónico *</label>
-        <input id="regEmail" type="email" required />
+        <input id="regEmail" type="email" autocomplete="email" required />
         <label for="regPass">Contraseña *</label>
-        <input id="regPass" type="password" minlength="4" required />
+        <input id="regPass" type="password" minlength="4" autocomplete="new-password" required />
         <button id="regSubmitBtn" class="btn" type="submit">Enviar solicitud de registro</button>
       </form>
 
@@ -282,7 +320,6 @@
   <!-- ===== 2. APP SHELL ===== -->
   <main id="appScreen" class="app-screen hidden">
     <div id="appShell" class="shell">
-      <!-- SIDEBAR ADMIN -->
       <aside id="adminSidebar" class="sidebar hidden">
         <div class="side-brand">
           <h2>PROYECTO <span>CARACHE</span></h2>
@@ -293,28 +330,19 @@
             <span>Usuarios y Control</span>
             <span id="badgePending" class="count-badge">0</span>
           </button>
-          <button class="side-btn" data-view="metricsView" type="button">
-            <span>Métricas y Reportes</span>
-          </button>
-          <button class="side-btn" data-view="qrLogs" type="button">
-            <span>Historial global QRs</span>
-          </button>
-          <button class="side-btn" data-view="auditView" type="button">
-            <span>Auditoría y Sistema</span>
-          </button>
-          <button class="side-btn" data-view="qrStudio" type="button">
-            <span>Generador QR</span>
-          </button>
+          <button class="side-btn" data-view="metricsView" type="button"><span>Métricas y Reportes</span></button>
+          <button class="side-btn" data-view="qrLogs" type="button"><span>Historial global QRs</span></button>
+          <button class="side-btn" data-view="auditView" type="button"><span>Auditoría y Sistema</span></button>
+          <button class="side-btn" data-view="qrStudio" type="button"><span>Generador QR</span></button>
         </nav>
 
         <div class="cloud-box">
           <div><span class="pulse"></span><strong>Supabase:</strong> Conectado</div>
           <div id="lastSync" style="margin-top:4px;">Última sinc.: —</div>
-          <button id="syncNowBtn" class="btn btn-sm btn-ghost" style="width:100%;margin-top:8px;" type="button">Actualizar ahora</button>
+          <button id="syncNowBtn" class="btn btn-sm btn-ghost" style="width:100%;margin-top:8px;" type="button">Actualizar</button>
         </div>
       </aside>
 
-      <!-- COLUMNA PRINCIPAL -->
       <div class="main-col">
         <header class="topbar">
           <div>
@@ -324,26 +352,24 @@
           <div class="user-area">
             <span id="rolePill" class="pill">Usuario</span>
             <span id="userPill" class="pill"></span>
-            <button id="logoutBtn" class="btn btn-sm btn-danger" type="button">Cerrar sesión</button>
+            <button id="logoutBtn" class="btn btn-sm btn-danger" type="button">Salir</button>
           </div>
         </header>
 
-        <!-- PENDIENTE -->
         <section id="pendingScreen" class="glass-card pending-card hidden">
           <h2 id="pendingTitle">Registro pendiente de autorización</h2>
           <p id="pendingDesc" class="hint"></p>
           <button id="refreshStatusBtn" class="btn" type="button">Revisar estado en nube</button>
         </section>
 
-        <!-- SUPER PANEL USUARIOS -->
         <section id="adminPanel" class="glass-card hidden">
           <h2>Gestión de Solicitudes y Usuarios</h2>
           <div class="kpis">
-            <div class="kpi"><span>Total registrados</span><strong id="kpiTotal">0</strong></div>
+            <div class="kpi"><span>Total</span><strong id="kpiTotal">0</strong></div>
             <div class="kpi"><span>Pendientes</span><strong id="kpiPending">0</strong></div>
             <div class="kpi"><span>Aprobados</span><strong id="kpiApproved">0</strong></div>
             <div class="kpi"><span>Rechazados</span><strong id="kpiRejected">0</strong></div>
-            <div class="kpi"><span>QRs creados</span><strong id="kpiQrs">0</strong></div>
+            <div class="kpi"><span>QRs</span><strong id="kpiQrs">0</strong></div>
           </div>
 
           <div class="toolbar">
@@ -381,7 +407,6 @@
           </div>
         </section>
 
-        <!-- MÉTRICAS -->
         <section id="metricsView" class="glass-card hidden">
           <h2>Métricas y Distribución</h2>
           <div class="charts-grid">
@@ -400,7 +425,6 @@
           </div>
         </section>
 
-        <!-- HISTORIAL GLOBAL QRS -->
         <section id="qrLogs" class="glass-card hidden">
           <h2>Historial global de QRs creados</h2>
           <div class="table-wrap">
@@ -411,7 +435,6 @@
           </div>
         </section>
 
-        <!-- AUDITORÍA Y SISTEMA -->
         <section id="auditView" class="glass-card hidden">
           <h2>Control del Sistema y Bitácora de Auditoría</h2>
           <div class="switch-row">
@@ -419,7 +442,7 @@
               <strong>Pausar nuevos registros (Modo mantenimiento)</strong>
               <div class="hint">Si se activa, nadie nuevo podrá enviar el formulario de registro hasta que lo reactives.</div>
             </div>
-            <input id="regClosedToggle" type="checkbox" style="width:20px;height:20px;" />
+            <input id="regClosedToggle" type="checkbox" />
           </div>
           <h2 style="margin-top:16px;">Acciones recientes del administrador</h2>
           <div class="table-wrap">
@@ -430,7 +453,6 @@
           </div>
         </section>
 
-        <!-- GENERADOR QR -->
         <section id="qrStudio" class="hidden">
           <div class="wrap">
             <div class="glass-card">
@@ -471,12 +493,12 @@
               <div id="bloqueVcard" class="hidden">
                 <label for="vcNombre">Nombre</label><input id="vcNombre" type="text" />
                 <div class="row-2">
-                  <div><label for="vcTel">Teléfono</label><input id="vcTel" type="text" /></div>
-                  <div><label for="vcMail">Correo</label><input id="vcMail" type="text" /></div>
+                  <div><label for="vcTel">Teléfono</label><input id="vcTel" type="tel" /></div>
+                  <div><label for="vcMail">Correo</label><input id="vcMail" type="email" /></div>
                 </div>
               </div>
               <label for="size">Resolución del QR (px)</label>
-              <input id="size" type="number" value="320" min="128" max="1024" step="32" />
+              <input id="size" type="number" inputmode="numeric" value="320" min="128" max="1024" step="32" />
               <div id="warnBox" class="warn-box"></div>
             </div>
 
@@ -490,6 +512,7 @@
               </div>
               <div id="msg" class="msg">Pega un enlace o completa los datos.</div>
               <a id="descargar" class="btn" download="proyecto-carache-qr.png">Descargar QR</a>
+              <button id="abrirQrBtn" class="btn btn-ghost" type="button">Abrir / Guardar (iPhone)</button>
               <button id="guardarHistorialBtn" class="btn btn-ghost" type="button">Guardar en nube</button>
             </aside>
           </div>
@@ -498,7 +521,6 @@
     </div>
   </main>
 
-  <!-- MODAL FICHA USUARIO -->
   <div id="userModal" class="modal-backdrop hidden">
     <div class="modal">
       <h3>Ficha completa del usuario</h3>
@@ -518,6 +540,10 @@
   </footer>
 
   <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    }
+
     const SUPABASE_URL = 'https://zdraezmftxzzjdkzmpsh.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_87mX5yN9GRGJ6XadwtUC9Q_ZIToHZ4f';
     const ADMIN_EMAIL = 'proyectocarache@gmail.com';
@@ -534,6 +560,7 @@
     let currentFilter = 'all';
     let activeModalUserId = null;
     let dataUrlArchivo = '';
+    let lastQrUrl = '';
 
     const el = id => document.getElementById(id);
     const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
@@ -966,11 +993,17 @@
 
     function actualizar() {
       const texto = armarTexto(), px = Math.min(1024, Math.max(128, parseInt(size.value || 320, 10)));
-      if (valor.value.trim()) mostrarAviso(''); // Limpia aviso automáticamente cuando hay enlace
+      if (valor.value.trim()) mostrarAviso('');
       if (!texto) { msg.textContent = 'Pega un enlace o completa los datos.'; return; }
       const url = `https://api.qrserver.com/v1/create-qr-code/?size=${px}x${px}&data=${encodeURIComponent(texto)}`;
+      lastQrUrl = url;
       qrImg.src = url; descargar.href = url; msg.textContent = `QR ${px}×${px} px listo`;
     }
+
+    el('abrirQrBtn').addEventListener('click', () => {
+      if (!lastQrUrl) return;
+      window.open(lastQrUrl, '_blank', 'noopener');
+    });
 
     el('guardarHistorialBtn').addEventListener('click', async () => {
       const texto = armarTexto();
